@@ -1560,7 +1560,15 @@ class Database {
                         [entitlementID],
                         (err, row) => {
                             if (err) return fail(err)
-                            if (!row) return this.db.run("ROLLBACK", () => resolve(false))
+                            // Nothing written yet: COMMIT, never ROLLBACK, so statements other
+                            // handlers ran on the shared connection meanwhile are kept (see
+                            // #mutateAllowedEmails).
+                            if (!row) {
+                                return this.db.run("COMMIT", (commitErr) => {
+                                    if (commitErr) return this.db.run("ROLLBACK", () => resolve(false))
+                                    resolve(false)
+                                })
+                            }
 
                             const grantSql = row.kind === 'csv'
                                 ? ["INSERT INTO guild_premium (guildID, csvUnlocked) VALUES (?, 1) ON CONFLICT(guildID) DO UPDATE SET csvUnlocked = 1", [row.guildID]]
@@ -1682,6 +1690,14 @@ class Database {
      * immediate transaction serializes them against the other shards -- API requests
      * run on shard 0 while /emaillist can run on any shard, all against the same file.
      *
+     * The connection is shared by the whole process, and serialize() only orders the
+     * statements queued synchronously inside it: whatever another guild's handler runs
+     * between BEGIN and the end of this transaction executes inside it. So every path
+     * ends with COMMIT. A ROLLBACK would silently discard those other writes (an API
+     * request for an unconfigured guild used to do exactly that); ours needs none,
+     * because the single UPDATE below is the only write and SQLite undoes a failed
+     * statement by itself. ROLLBACK runs only when COMMIT fails.
+     *
      * @param {(hashes: string[]) => {hashes: string[], result: Object}} mutate
      */
     #mutateAllowedEmails(guildID, mutate) {
@@ -1690,14 +1706,18 @@ class Database {
                 this.db.run("BEGIN IMMEDIATE", (beginErr) => {
                     if (beginErr) return reject(beginErr)
 
-                    const fail = (err) => this.db.run("ROLLBACK", () => reject(err))
+                    const end = (settle) => this.db.run("COMMIT", (commitErr) => {
+                        if (!commitErr) return settle(null)
+                        this.db.run("ROLLBACK", () => settle(commitErr))
+                    })
+                    const fail = (err) => end(() => reject(err))
 
                     this.db.get("SELECT allowedEmails FROM guilds WHERE guildid = ?", [guildID], (err, row) => {
                         if (err) return fail(err)
                         if (row === undefined) {
                             // No settings row yet: the guild has never been configured, so
                             // there is no list to mutate and nothing sensible to create.
-                            return this.db.run("ROLLBACK", () => resolve({ missing: true }))
+                            return end(() => resolve({ missing: true }))
                         }
 
                         let current = []
@@ -1720,10 +1740,7 @@ class Database {
                             [JSON.stringify(next.hashes), guildID],
                             (updErr) => {
                                 if (updErr) return fail(updErr)
-                                this.db.run("COMMIT", (commitErr) => {
-                                    if (commitErr) return fail(commitErr)
-                                    resolve(next.result)
-                                })
+                                end((commitErr) => commitErr ? reject(commitErr) : resolve(next.result))
                             }
                         )
                     })
