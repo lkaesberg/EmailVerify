@@ -93,6 +93,22 @@ module.exports = {
         )
         .addSubcommand(subcommand =>
             subcommand
+                .setName('duplicate-emails')
+                .setDescription('Choose what happens when a member verifies with an email another member already used')
+                .addStringOption(option =>
+                    option
+                        .setName('mode')
+                        .setDescription('replace = new member takes it over (default), block = refused, allow = both stay verified')
+                        .setRequired(true)
+                        .addChoices(
+                            { name: 'replace', value: 'replace' },
+                            { name: 'block', value: 'block' },
+                            { name: 'allow', value: 'allow' }
+                        )
+                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
                 .setName('mail-mode')
                 .setDescription('Choose mail delivery: free 25/month self-SMTP, or premium ZeptoMail paid per credit')
                 .addStringOption(option =>
@@ -258,6 +274,25 @@ module.exports = {
                     .setDescription(getLocale(language, descKey, ...descVars))
                     .setColor(mode === 'zeptomail' ? 0x5865F2 : 0x57F287);
                 await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+                return;
+            }
+
+            if (subcommand === 'duplicate-emails') {
+                const language = serverSettings.language || 'english';
+                const mode = interaction.options.getString('mode', true);
+
+                // Applies to verifications from now on: members who already share an
+                // address keep their roles until one of them (or someone else) verifies
+                // with it again under the new mode.
+                serverSettings.duplicateMode = mode;
+                database.updateServerSettings(interaction.guildId, serverSettings);
+
+                const key = { replace: 'Replace', block: 'Block', allow: 'Allow' }[mode];
+                const confirmEmbed = new EmbedBuilder()
+                    .setTitle(getLocale(language, `duplicateModeSet${key}Title`))
+                    .setDescription(getLocale(language, `duplicateModeSet${key}Description`))
+                    .setColor(0x57F287);
+                await interaction.reply({ embeds: [confirmEmbed], flags: MessageFlags.Ephemeral });
                 return;
             }
 

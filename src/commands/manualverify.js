@@ -14,7 +14,7 @@ const {getLocale} = require("../Language");
 const md5hash = require("../crypto/Crypto");
 const EmailUser = require("../database/EmailUser");
 const ErrorNotifier = require("../utils/ErrorNotifier");
-const { resolveVerificationRoles, takeEmailOwnership, displacePreviousHolder } = require("../utils/resolveVerificationRoles");
+const { resolveVerificationRoles, takeEmailOwnership, displacePreviousHolders } = require("../utils/resolveVerificationRoles");
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -83,11 +83,15 @@ module.exports = {
                 return;
             }
 
-            // Record the new owner (first role kept in the legacy field). The write is a
-            // compare-and-swap that reports whose record it replaced, so a verification of
-            // the same address running at the same time is displaced below, not left verified.
+            // Record the new holder (first role kept in the legacy field). An admin naming
+            // the member and the address is the way to move an address to another account,
+            // so it is taken over even where members are blocked from reusing one; only
+            // 'allow' leaves the other holders verified. The write reports whose record it
+            // replaced, so a verification of the same address running at the same time is
+            // displaced below, not left verified.
             const primaryRoleId = (serverSettings.defaultRoles && serverSettings.defaultRoles[0]) || rolesToAdd[0].id || '';
-            const { owned, previousHolderId } = await takeEmailOwnership(new EmailUser(emailHash, targetUser.id, interaction.guildId, primaryRoleId, 0));
+            const duplicateMode = serverSettings.duplicateMode === 'allow' ? 'allow' : 'replace';
+            const { owned, previousHolderIds } = await takeEmailOwnership(new EmailUser(emailHash, targetUser.id, interaction.guildId, primaryRoleId, 0), duplicateMode);
             if (!owned) {
                 for (const role of addedRoles) await verifyMember.roles.remove(role).catch(() => {});
                 await interaction.reply({ content: "❌ Could not save the verification. No roles were changed.", flags: MessageFlags.Ephemeral });
@@ -98,7 +102,7 @@ module.exports = {
             }
 
             // Only now unverify whoever held this email before
-            displacePreviousHolder(interaction.guild, previousHolderId, rolesToAdd, roleUnverified, serverSettings.language)
+            displacePreviousHolders(interaction.guild, previousHolderIds, rolesToAdd, roleUnverified, serverSettings.language)
                 .catch(e => console.error('Error displacing previous email holder:', e));
 
             // Log to the log channel if configured
@@ -114,8 +118,11 @@ module.exports = {
                 }
             } catch {}
 
+            const takenOverFrom = previousHolderIds.length > 0
+                ? `\n♻️ **Taken over from:** ${previousHolderIds.map(id => `<@${id}>`).join(', ')}`
+                : '';
             await interaction.reply({
-                content: `✅ **Manual verification complete!**\n\n👤 **User:** <@${targetUser.id}>\n📧 **Email:** \`${email}\`\n🎭 **Roles:** ${assignedRoleNames.map(n => `\`${n}\``).join(', ') || '—'}`,
+                content: `✅ **Manual verification complete!**\n\n👤 **User:** <@${targetUser.id}>\n📧 **Email:** \`${email}\`\n🎭 **Roles:** ${assignedRoleNames.map(n => `\`${n}\``).join(', ') || '—'}${takenOverFrom}`,
                 flags: MessageFlags.Ephemeral
             });
         });

@@ -50,70 +50,55 @@ function resolveVerificationRoles(guild, serverSettings, email) {
     return { rolesToAdd, roleUnverified }
 }
 
-const OWNERSHIP_SWAP_ATTEMPTS = 5
-
 /**
- * Make `emailUser.userID` the owner of the address in the guild and report whose
- * ownership that write actually replaced. The owner is read and then swapped only if
- * it is unchanged (Database.swapEmailOwner); if another verification of the same
- * address (another member, possibly on another shard) wrote in between, the owner is
- * re-read and the swap retried against them. So of two members verifying one address
- * at once, the later write always names the earlier one as its previous holder and
- * displaces them, instead of both keeping the roles with only one record.
+ * Record `emailUser.userID` as a holder of the address in the guild under the guild's
+ * duplicate mode (ServerSettings.duplicateMode, set with /settings duplicate-emails) and
+ * report what that did to the other holders. See Database.claimEmail for how each mode
+ * stays correct when two members verify one address at the same time.
  *
- * Call it after the new owner's roles are assigned, and displace the returned
- * previous holder only after it succeeds.
+ * Call it after the new holder's roles are assigned, and displace the returned
+ * previous holders only after it succeeds.
  *
  * @param {import('../database/EmailUser')} emailUser
- * @returns {Promise<{ owned: boolean, previousHolderId: ?string }>} owned is false on a
- *   DB error or when the swap kept losing; nothing was written in that case
+ * @param {'replace'|'block'|'allow'} [mode='replace']
+ * @returns {Promise<{ owned: boolean, blocked: boolean, previousHolderIds: string[] }>}
+ *   owned is false when nothing was written: on a DB error, or (blocked) because the
+ *   mode is 'block' and another member holds the address. previousHolderIds are the
+ *   members 'replace' took the address from.
  */
-async function takeEmailOwnership(emailUser) {
-    for (let attempt = 0; attempt < OWNERSHIP_SWAP_ATTEMPTS; attempt++) {
-        let ownerId
-        try {
-            ownerId = await database.getEmailOwnerId(emailUser.email, emailUser.guildID)
-        } catch (e) {
-            console.error('Error reading previous email holder:', e)
-            return { owned: false, previousHolderId: null }
-        }
-        const result = await database.swapEmailOwner(emailUser, ownerId)
-        if (result === 'ok') {
-            return { owned: true, previousHolderId: ownerId && ownerId !== emailUser.userID ? ownerId : null }
-        }
-        if (result === 'error') return { owned: false, previousHolderId: null }
-    }
-    console.error(`Email ownership in guild ${emailUser.guildID} kept changing; gave up after ${OWNERSHIP_SWAP_ATTEMPTS} attempts`)
-    return { owned: false, previousHolderId: null }
+async function takeEmailOwnership(emailUser, mode = 'replace') {
+    const { status, displaced } = await database.claimEmail(emailUser, mode)
+    return { owned: status === 'ok', blocked: status === 'blocked', previousHolderIds: displaced }
 }
 
 /**
- * Unverify the previous holder of an email once the new owner has their roles and the
+ * Unverify the previous holders of an email once the new owner has their roles and the
  * ownership change is stored: strip the verification roles, re-apply the unverified
  * role, and DM them why. Shared by the email-verification flow and `/manualverify`.
  *
- * Skipped when the previous holder still owns another address in this guild: they are
+ * A previous holder who still owns another address in this guild is skipped: they are
  * still verified through that one, and stripping roles would leave them unverified
  * with a valid record.
  *
  * @param {import('discord.js').Guild} guild
- * @param {?string} previousUserId - from takeEmailOwnership
- * @param {import('discord.js').Role[]} rolesToAdd - roles the new verification grants (removed from the previous holder)
+ * @param {string[]} previousUserIds - from takeEmailOwnership
+ * @param {import('discord.js').Role[]} rolesToAdd - roles the new verification grants (removed from the previous holders)
  * @param {import('discord.js').Role|null} roleUnverified
  * @param {string} language - guild language for the DM
  */
-async function displacePreviousHolder(guild, previousUserId, rolesToAdd, roleUnverified, language) {
-    if (!previousUserId) return
-    if (await database.userHasEmailInGuild(previousUserId, guild.id)) return
-    const member = await guild.members.fetch(previousUserId).catch(() => null)
-    if (!member) return
-    for (const role of rolesToAdd) {
-        await member.roles.remove(role).catch(() => {})
+async function displacePreviousHolders(guild, previousUserIds, rolesToAdd, roleUnverified, language) {
+    for (const previousUserId of previousUserIds) {
+        if (await database.userHasEmailInGuild(previousUserId, guild.id)) continue
+        const member = await guild.members.fetch(previousUserId).catch(() => null)
+        if (!member) continue
+        for (const role of rolesToAdd) {
+            await member.roles.remove(role).catch(() => {})
+        }
+        if (roleUnverified) {
+            await member.roles.add(roleUnverified).catch(() => {})
+        }
+        member.send(getLocale(language, 'unverifiedByOtherDm', guild.name)).catch(() => {})
     }
-    if (roleUnverified) {
-        await member.roles.add(roleUnverified).catch(() => {})
-    }
-    member.send(getLocale(language, 'unverifiedByOtherDm', guild.name)).catch(() => {})
 }
 
-module.exports = { resolveVerificationRoles, takeEmailOwnership, displacePreviousHolder }
+module.exports = { resolveVerificationRoles, takeEmailOwnership, displacePreviousHolders }

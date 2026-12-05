@@ -75,7 +75,7 @@ EmailVerify does one job, inside Discord: it checks that a member receives mail 
 <li><strong>It gates your own server.</strong> Roles land in your server, so your channel permissions decide who sees what. Turn on the unverified role and newcomers see nothing until they verify.</li>
 <li><strong>Rules with wildcards.</strong> <code>@*.edu</code> or <code>@*.cam.ac.uk</code> covers every matching domain in one rule, and a blacklist such as <code>*@tempmail.*</code> keeps throwaway addresses out.</li>
 <li><strong>Roles by domain.</strong> <code>@students.uni.edu</code> gets Student, <code>@staff.uni.edu</code> gets Staff, everyone gets your default Verified role.</li>
-<li><strong>One address, one account.</strong> If a second Discord account verifies with an address that's already in use on your server, the first one loses its roles.</li>
+<li><strong>One address, one account.</strong> If a second Discord account verifies with an address that's already in use on your server, the first one loses its roles. You can also refuse the second account outright, or switch the check off for shared mailboxes.</li>
 <li><strong>Any organisation.</strong> Universities, companies, clubs, courses, in any country. For members without a shared domain, Pro adds a CSV allowlist of exact addresses.</li>
 <li><strong>Built to be installed by an institution.</strong> Verified addresses are stored as hashes, members can delete their own record, and the source is open under AGPL-3.0 with a Docker image for self-hosting.</li>
 </ul>

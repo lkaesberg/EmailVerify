@@ -8,13 +8,12 @@
 // later version. See the LICENSE file for details.
 
 const ServerSettings = require('./ServerSettings.js')
-const EmailUser = require("./EmailUser");
 const sqlite3 = require('sqlite3').verbose()
 const md5hash = require("../crypto/Crypto")
 const { DB_PATH, databaseKey, keyPragma, isPlaintext } = require('./DatabaseEncryption.js')
 
 // guilds columns written by updateServerSettings (guildid aside).
-const SETTINGS_COLUMNS = ['domains', 'blacklist', 'verifiedrole', 'unverifiedrole', 'channelid', 'messageid', 'language', 'autoVerify', 'autoAddUnverified', 'verifyMessage', 'logChannel', 'errorNotifyType', 'errorNotifyTarget', 'errorNotifyChannel', 'errorNotifyPing', 'errorNotifyUsers', 'errorNotifyOwnerOptedOut', 'defaultRoles', 'domainRoles', 'allowedEmails', 'emailStyle']
+const SETTINGS_COLUMNS = ['domains', 'blacklist', 'verifiedrole', 'unverifiedrole', 'channelid', 'messageid', 'language', 'autoVerify', 'autoAddUnverified', 'verifyMessage', 'logChannel', 'errorNotifyType', 'errorNotifyTarget', 'errorNotifyChannel', 'errorNotifyPing', 'errorNotifyUsers', 'errorNotifyOwnerOptedOut', 'defaultRoles', 'domainRoles', 'allowedEmails', 'emailStyle', 'duplicateMode']
 
 /** A ServerSettings object as the column values updateServerSettings stores. */
 function settingsRow(serverSettings) {
@@ -39,7 +38,8 @@ function settingsRow(serverSettings) {
         defaultRoles: JSON.stringify(serverSettings.defaultRoles),
         domainRoles: JSON.stringify(serverSettings.domainRoles),
         allowedEmails: JSON.stringify(serverSettings.allowedEmails),
-        emailStyle: serverSettings.emailStyle || null
+        emailStyle: serverSettings.emailStyle || null,
+        duplicateMode: ServerSettings.DUPLICATE_MODES.includes(serverSettings.duplicateMode) ? serverSettings.duplicateMode : 'replace'
     }
 }
 
@@ -409,6 +409,31 @@ class Database {
                 PRIMARY KEY (kind, scope)
             );`)
         })
+        this.runMigration(31, async (m) => {
+            // What happens when a member verifies with an address another member of the
+            // server already used is now the server's choice (/settings duplicate-emails):
+            // 'replace' (what the bot always did), 'block' or 'allow'.
+            await m.run("ALTER TABLE guilds ADD duplicateMode TEXT DEFAULT 'replace'")
+            // 'allow' lets several members hold one address, so the user joins the key
+            // (it was email + guild). `id` orders the holders of an address by when they
+            // verified: claimEmail displaces only the holders older than the new one.
+            // Rows without a user recorded nobody and are not carried over.
+            await m.run(`CREATE TABLE userEmails_v2(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL,
+                userID TEXT NOT NULL,
+                guildID TEXT NOT NULL,
+                groupID TEXT,
+                isPublic INTEGER,
+                UNIQUE (email, guildID, userID)
+            );`)
+            await m.run(`INSERT INTO userEmails_v2 (email, userID, guildID, groupID, isPublic)
+                SELECT email, userID, guildID, groupID, isPublic FROM userEmails
+                WHERE email IS NOT NULL AND userID IS NOT NULL AND guildID IS NOT NULL ORDER BY rowid`)
+            await m.run("DROP TABLE userEmails")
+            await m.run("ALTER TABLE userEmails_v2 RENAME TO userEmails")
+            await m.run("CREATE INDEX IF NOT EXISTS idx_userEmails_user_guild ON userEmails(userID, guildID)")
+        })
     }
 
     /**
@@ -676,6 +701,7 @@ class Database {
                     }
 
                     serverSettings.emailStyle = ['plain', 'styled'].includes(result.emailStyle) ? result.emailStyle : null
+                    serverSettings.duplicateMode = ServerSettings.DUPLICATE_MODES.includes(result.duplicateMode) ? result.duplicateMode : 'replace'
                     
                     // Legacy migration: if defaultRoles is empty but verifiedRoleName exists, use it
                     if (serverSettings.defaultRoles.length === 0 && serverSettings.verifiedRoleName) {
@@ -697,49 +723,81 @@ class Database {
     }
 
     /**
-     * Compare-and-swap the owner of an address in the guild: record `emailUser.userID`
-     * only if the current owner is still `expectedOwnerId` (null: nobody owns it yet).
-     * Each branch is a single statement, so two shards verifying the same address at
-     * once cannot both believe they replaced the same owner.
+     * Record `emailUser.userID` as a holder of the address in the guild, the way the
+     * guild's duplicate mode (ServerSettings.duplicateMode) asks for:
      *
-     * @returns {Promise<'ok'|'conflict'|'error'>} 'conflict' when the owner changed
-     *   since it was read; 'error' on a DB error (logged)
+     * - 'allow': added next to whoever else holds the address.
+     * - 'block': added only if no other member holds the address (a member who already
+     *   holds it can always verify again). One conditional statement, so of two members
+     *   claiming a free address at once exactly one gets it.
+     * - 'replace': added, and every older holder is removed and reported. The row is
+     *   written first and gets the highest id; the delete then takes the holders below
+     *   it. Whatever the interleaving (other members, other shards), the newest claim
+     *   keeps the address and every other holder was removed by a claim that names it.
+     *
+     * @param {import('./EmailUser')} emailUser
+     * @param {'replace'|'block'|'allow'} mode
+     * @returns {Promise<{status: 'ok'|'blocked'|'error', displaced: string[]}>} 'blocked'
+     *   and 'error' (logged) wrote nothing; displaced lists the holders 'replace' removed
      */
-    swapEmailOwner(emailUser, expectedOwnerId) {
+    async claimEmail(emailUser, mode) {
         const { email, userID, guildID, groupID, isPublic } = emailUser
-        const run = (sql, params) => new Promise((resolve, reject) => {
-            this.db.run(sql, params, function (err) {
+        const call = (method, sql, params) => new Promise((resolve, reject) => {
+            this.db[method](sql, params, function (err, rows) {
                 if (err) reject(err)
-                else resolve(this.changes)
+                else resolve(method === 'run' ? this.changes : rows)
             })
         })
-        // `userID IS ?` also matches a row whose userID is NULL when nobody is expected.
-        const update = () => run(
-            "UPDATE userEmails SET userID = ?, groupID = ?, isPublic = ? WHERE email = ? AND guildID = ? AND userID IS ?",
-            [userID, groupID, isPublic, email, guildID, expectedOwnerId]
-        )
-        const attempt = expectedOwnerId === null
-            ? run("INSERT INTO userEmails (email, userID, guildID, groupID, isPublic) VALUES (?, ?, ?, ?, ?) ON CONFLICT(email, guildID) DO NOTHING",
-                [email, userID, guildID, groupID, isPublic]).then((changes) => changes > 0 ? changes : update())
-            : update()
-        return attempt.then(
-            (changes) => changes > 0 ? 'ok' : 'conflict',
-            (err) => {
-                console.error('Error storing verified email owner:', err)
-                return 'error'
+        const row = [email, userID, guildID, groupID, isPublic]
+        const key = [email, guildID, userID]
+        const keepRow = "ON CONFLICT(email, guildID, userID) DO UPDATE SET groupID = excluded.groupID, isPublic = excluded.isPublic"
+        try {
+            if (mode === 'allow') {
+                await call('run', `INSERT INTO userEmails (email, userID, guildID, groupID, isPublic) VALUES (?, ?, ?, ?, ?) ${keepRow}`, row)
+                return { status: 'ok', displaced: [] }
             }
-        )
+            if (mode === 'block') {
+                const changes = await call('run',
+                    `INSERT INTO userEmails (email, userID, guildID, groupID, isPublic)
+                     SELECT ?, ?, ?, ?, ?
+                     WHERE NOT EXISTS (SELECT 1 FROM userEmails WHERE email = ? AND guildID = ? AND userID != ?)
+                        OR EXISTS (SELECT 1 FROM userEmails WHERE email = ? AND guildID = ? AND userID = ?)
+                     ${keepRow}`,
+                    [...row, ...key, ...key])
+                return { status: changes > 0 ? 'ok' : 'blocked', displaced: [] }
+            }
+            // OR REPLACE drops this member's own earlier row, so the new one always gets
+            // an id above every holder there is, also when they verify the address again.
+            await call('run', "INSERT OR REPLACE INTO userEmails (email, userID, guildID, groupID, isPublic) VALUES (?, ?, ?, ?, ?)", row)
+            try {
+                const removed = await call('all',
+                    `DELETE FROM userEmails WHERE email = ? AND guildID = ? AND userID != ?
+                        AND id < (SELECT id FROM userEmails WHERE email = ? AND guildID = ? AND userID = ?)
+                     RETURNING userID`,
+                    [...key, ...key])
+                return { status: 'ok', displaced: removed.map(r => r.userID) }
+            } catch (err) {
+                // The older holders are still recorded: take the new row back, so the
+                // caller fails this verification instead of leaving two members verified.
+                await call('run', "DELETE FROM userEmails WHERE email = ? AND guildID = ? AND userID = ?", key).catch(() => {})
+                throw err
+            }
+        } catch (err) {
+            console.error('Error storing verified email holder:', err)
+            return { status: 'error', displaced: [] }
+        }
     }
 
     /**
-     * The user who currently owns this address in the guild, or null.
-     * Rejects on a DB error so a caller never mistakes it for "no owner".
+     * The members who hold this address in the guild, oldest verification first.
+     * Rejects on a DB error so a caller never mistakes it for "nobody".
+     * @returns {Promise<string[]>}
      */
-    getEmailOwnerId(emailHash, guildID) {
+    getEmailHolderIds(emailHash, guildID) {
         return new Promise((resolve, reject) => {
-            this.db.get("SELECT userID FROM userEmails WHERE guildID = ? AND email = ?", [guildID, emailHash], (err, row) => {
+            this.db.all("SELECT userID FROM userEmails WHERE guildID = ? AND email = ? ORDER BY id", [guildID, emailHash], (err, rows) => {
                 if (err) return reject(err)
-                resolve(row ? row.userID : null)
+                resolve((rows || []).map(row => row.userID))
             })
         })
     }
@@ -916,18 +974,6 @@ class Database {
         return new Promise((resolve) => {
             this.db.run(`DELETE FROM notification_throttles WHERE kind IN (${kinds.map(() => '?').join(',')})`, kinds, () => resolve())
         })
-    }
-
-    getEmailUser(email, guildID, callback) {
-        this.db.get("SELECT * FROM userEmails WHERE guildID = ? AND email = ?", [guildID, email], (err, result) => {
-                if (err) {
-                    throw err;
-                }
-                if (result !== undefined) {
-                    callback(new EmailUser(result.email, result.userID, result.guildID, result.groupID, result.isPublic))
-                }
-            }
-        )
     }
 
     /**
