@@ -272,6 +272,11 @@ module.exports = {
                             name: getLocale(language, 'statusFieldEmailStyle'),
                             value: getLocale(language, serverSettings.effectiveEmailStyle === 'styled' ? 'statusEmailStyleStyled' : 'statusEmailStylePlain'),
                             inline: true
+                        },
+                        {
+                            name: getLocale(language, 'statusFieldDuplicateEmails'),
+                            value: getLocale(language, { block: 'statusDuplicateBlock', allow: 'statusDuplicateAllow' }[serverSettings.duplicateMode] || 'statusDuplicateReplace'),
+                            inline: true
                         }
                     )
 

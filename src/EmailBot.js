@@ -30,7 +30,7 @@ const md5hash = require("./crypto/Crypto");
 const EmailUser = require("./database/EmailUser");
 const { MessageFlags } = require('discord.js');
 const { createSessionExpiredEmbed, createCodeExpiredEmbed, createTooManyAttemptsEmbed, createGenericErrorEmbed, createInvalidCodeEmbed, createInvalidEmailEmbed, createVerificationSuccessEmbed, createCodeSentEmbed } = require('./utils/embeds');
-const { resolveVerificationRoles, takeEmailOwnership, displacePreviousHolder } = require('./utils/resolveVerificationRoles');
+const { resolveVerificationRoles, takeEmailOwnership, displacePreviousHolders } = require('./utils/resolveVerificationRoles');
 const { removeVerifiedStatusOnShard } = require('./utils/removeVerifiedStatus');
 const ErrorNotifier = require('./utils/ErrorNotifier');
 const { throttledNotify } = require('./utils/notifyThrottle');
@@ -115,6 +115,16 @@ function emailRejectionEmbed(language, reason) {
             .setColor(0xED4245)
     }
     return createInvalidEmailEmbed(language)
+}
+
+/** Post a line to the server's verification log channel, if one is set. Never throws. */
+async function sendVerificationLog(guild, serverSettings, message) {
+    try {
+        if (!serverSettings.logChannel) return
+        const logChannel = guild.channels.cache.get(serverSettings.logChannel)
+            || await guild.channels.fetch(serverSettings.logChannel).catch(() => null)
+        if (logChannel) logChannel.send(message).catch(() => {})
+    } catch {}
 }
 const premiumManager = require('./premium/PremiumManager');
 
@@ -1534,6 +1544,47 @@ bot.on('interactionCreate', async interaction => {
                     expiresAt: pending.expiresAt
                 }).catch(() => {})
 
+                // Servers that block duplicate addresses (/settings duplicate-emails): tell the
+                // member, and the admins through the log channel. The code stays consumed.
+                const refuseDuplicate = async (holderIds) => {
+                    analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'email_in_use' } })
+                    const usedBy = holderIds.length > 0 ? ` (already used by ${holderIds.map(id => `<@${id}>`).join(', ')})` : ' (already used)'
+                    // Only the member's own mention may ping (see the success log below).
+                    sendVerificationLog(userGuild, serverSettings, {
+                        content: `🚫 <@${interaction.user.id}> → \`${pending.logEmail}\`${usedBy}`,
+                        allowedMentions: { users: [interaction.user.id] }
+                    })
+                    const inUseEmbed = new EmbedBuilder()
+                        .setTitle(getLocale(language, 'emailInUseTitle'))
+                        .setDescription(getLocale(language, 'emailInUseDescription'))
+                        .setColor(0xED4245)
+                    await interaction.editReply({ embeds: [inUseEmbed] }).catch(() => {})
+                    cleanupCodePrompt()
+                    autoDelete(20000)
+                }
+                // Checked here, before any role is handed out, and not when the address is
+                // typed in: only someone who received the code learns that an address is
+                // taken, so the form can't be used to look up whether another person's
+                // address is verified on this server. The claim further down repeats the
+                // check atomically for two members verifying one address at the same time.
+                if (serverSettings.duplicateMode === 'block') {
+                    let holderIds
+                    try {
+                        holderIds = await database.getEmailHolderIds(pending.emailHash, userGuild.id)
+                    } catch (e) {
+                        console.error('Error reading email holders:', e)
+                        analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'db_error' } })
+                        await restorePending()
+                        await interaction.editReply({ embeds: [createGenericErrorEmbed(language)] }).catch(() => {})
+                        autoDelete(15000)
+                        return
+                    }
+                    if (holderIds.length > 0 && !holderIds.includes(interaction.user.id)) {
+                        await refuseDuplicate(holderIds)
+                        return
+                    }
+                }
+
                 const { rolesToAdd, roleUnverified } = resolveVerificationRoles(userGuild, serverSettings, pending.logEmail)
 
                 // Config expects roles but none resolved (roles deleted, or a stale/failed
@@ -1576,12 +1627,21 @@ bot.on('interactionCreate', async interaction => {
                 }
 
                 // Persist the new verified user (first role kept in the legacy field for back-compat).
-                // The ownership write is a compare-and-swap that reports whose record it
-                // replaced: a member verifying the same address at the same time (possibly
-                // on another shard) is then displaced below instead of keeping the roles
-                // with no record.
+                // What that does to other holders of the address is the server's duplicate
+                // mode. Under 'replace' the write reports whose records it replaced: a member
+                // verifying the same address at the same time (possibly on another shard) is
+                // then displaced below instead of keeping the roles with no record.
                 const primaryRoleId = (serverSettings.defaultRoles && serverSettings.defaultRoles[0]) || (rolesToAdd[0] && rolesToAdd[0].id) || ''
-                const { owned, previousHolderId } = await takeEmailOwnership(new EmailUser(pending.emailHash, interaction.user.id, userGuild.id, primaryRoleId, 0))
+                const { owned, blocked, previousHolderIds } = await takeEmailOwnership(new EmailUser(pending.emailHash, interaction.user.id, userGuild.id, primaryRoleId, 0), serverSettings.duplicateMode)
+                if (blocked) {
+                    // Another member claimed the address since the check above. The roles
+                    // stay if this member is verified here through a different address.
+                    if (!await database.userHasEmailInGuild(interaction.user.id, userGuild.id)) {
+                        for (const role of addedRoles) await verifyMember.roles.remove(role).catch(() => {})
+                    }
+                    await refuseDuplicate(await database.getEmailHolderIds(pending.emailHash, userGuild.id).catch(() => []))
+                    return
+                }
                 if (!owned) {
                     // Roles without a record would let the next holder of this email verify
                     // without displacing this member: take the roles back and keep the code.
@@ -1596,25 +1656,17 @@ bot.on('interactionCreate', async interaction => {
                     await verifyMember.roles.remove(roleUnverified).catch(() => {})
                 }
 
-                // Only now unverify the previous holder of this email.
-                displacePreviousHolder(userGuild, previousHolderId, rolesToAdd, roleUnverified, language)
+                // Only now unverify the previous holders of this email.
+                displacePreviousHolders(userGuild, previousHolderIds, rolesToAdd, roleUnverified, language)
                     .catch(e => console.error('Error displacing previous email holder:', e))
 
-                try {
-                    if (serverSettings.logChannel !== "") {
-                        const rolesText = assignedRoleNames.length > 0 ? ` [${assignedRoleNames.join(', ')}]` : ''
-                        const logChannel = userGuild.channels.cache.get(serverSettings.logChannel)
-                            || await userGuild.channels.fetch(serverSettings.logChannel).catch(() => null)
-                        if (logChannel) {
-                            // The address is member input and may contain a backtick that ends
-                            // the code span, so only the member's own mention may ping.
-                            logChannel.send({
-                                content: `✅ <@${interaction.user.id}> → \`${pending.logEmail}\`${rolesText}`,
-                                allowedMentions: { users: [interaction.user.id] }
-                            }).catch(() => {})
-                        }
-                    }
-                } catch {}
+                // The address is member input and may contain a backtick that ends the
+                // code span, so only the member's own mention may ping.
+                const rolesText = assignedRoleNames.length > 0 ? ` [${assignedRoleNames.join(', ')}]` : ''
+                await sendVerificationLog(userGuild, serverSettings, {
+                    content: `✅ <@${interaction.user.id}> → \`${pending.logEmail}\`${rolesText}`,
+                    allowedMentions: { users: [interaction.user.id] }
+                })
 
                 const successEmbed = createVerificationSuccessEmbed(language, assignedRoleNames, userGuild.name, userGuild.iconURL({ dynamic: true }))
                 // Free servers carry a "Get EmailVerify for your server" link: the member

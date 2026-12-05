@@ -75,8 +75,9 @@ Only capabilities that the named alternatives lack or limit, and that are true i
    exist only for schools Discord has opened a hub for, in 13 countries (S4).
 6. **One address, one account per server.** If a second Discord account verifies with an
    address already in use, the first account loses its roles and gets a DM
-   (`unverifyPreviousHolder`). Not documented for Guild or Student Hubs, so it is not a
-   table row.
+   (`displacePreviousHolders`). Since Dec 2026 the admin can instead refuse the second
+   account or switch the check off (`/settings duplicate-emails replace|block|allow`).
+   Not documented for Guild or Student Hubs, so it is not a table row.
 7. **Privacy and exit.** Verified addresses are stored as hashes, members can delete their
    own record (`/data delete-user`), admins can wipe the server (`/data delete-server`),
    and the source is AGPL-3.0 with a Docker image for self-hosting. Not compared in the
@@ -111,7 +112,7 @@ Attribute → benefit → proof, grouped into three themes.
 - Wildcards and blacklist → one rule covers a whole sector or every subdomain; throwaway
   domains stay out → `@*.edu`, `*@tempmail.*` in README.
 - One address per account → a shared address can't unlock several accounts →
-  `unverifyPreviousHolder`.
+  `displacePreviousHolders`; `/settings duplicate-emails` to refuse or allow instead.
 - Allowlist (Pro) → rosters without a common domain → `/emaillist upload`, API.
 
 **B. It runs itself, inside Discord.**

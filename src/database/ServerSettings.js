@@ -41,6 +41,10 @@ class ServerSettings {
         // 'plain' (text only), or null for the default. Only an explicit pick is stored,
         // so servers that never chose follow the default if it changes again.
         this.emailStyle = null
+        // What happens when a member verifies with an address another member of this
+        // server already verified with: 'replace' (they take it over and the previous
+        // member is unverified), 'block' (refused) or 'allow' (both stay verified).
+        this.duplicateMode = 'replace'
     }
 
     /**
@@ -63,5 +67,7 @@ class ServerSettings {
         return hasRoles
     }
 }
+
+ServerSettings.DUPLICATE_MODES = ['replace', 'block', 'allow']
 
 module.exports = ServerSettings
