@@ -1,12 +1,11 @@
 ---
 title: Discord Email Verification Use Cases — EmailVerify Bot
-description: How universities, companies and paid communities use EmailVerify to let only the right people into a Discord server, with domain-based roles, wildcard domains and fixed allowlists.
+description: Choose an email rule for your Discord server. See examples for campus groups, work teams and events with a guest list.
 ---
 
 # Use cases
 
-The same mechanism — prove you receive mail at an approved address, get a role —
-solves a different problem depending on who is on the other side of the door.
+Do members share an email domain? Use it to assign roles. If the only thing they share is a ticket to your event, use the registration list instead.
 
 <div class="grid cards ev-grid-3" markdown>
 

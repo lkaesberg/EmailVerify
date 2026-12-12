@@ -1,11 +1,11 @@
 ---
 title: EmailVerify Pricing — Free Tier and Premium Plans
-description: EmailVerify pricing. Free tier of 25 verification emails per month, plus optional subscriptions, one-time credit packs that never expire, and a CSV unlock, all billed through Discord.
+description: Each Discord server gets 25 free verification emails a month. Compare subscriptions, prepaid credits that never expire and the CSV add-on.
 ---
 
 # Premium plans
 
-Most servers stay on the free tier forever. About 95% of servers using EmailVerify send 25 or fewer verification emails per month, which is exactly the free quota. The paid plans are for the busier 5% — and for anyone who wants the upgraded delivery infrastructure or CSV features.
+About 95% of servers stay within the 25 free emails a month. If you expect a rush at the start of term, a one-time credit pack covers the extra emails and any unused credits carry over. For steady traffic, compare the monthly plans below.
 
 All purchases run through Discord's native subscription system. Discord handles billing, refunds, and cancellations.
 

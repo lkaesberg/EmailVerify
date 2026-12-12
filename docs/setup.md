@@ -1,6 +1,6 @@
 ---
 title: How to Set Up Email Verification on a Discord Server
-description: Step-by-step guide to adding email verification to a Discord server. Invite the bot, pick your allowed domains and post the verification button. Takes about three minutes, with a 60-second video walkthrough.
+description: Set up EmailVerify in about three minutes. Choose a Discord role and approved domains, then test delivery with /testmail.
 video_id: LMWu3Ui2IAk
 video_title: EmailVerify — Email Verification for Discord Servers (Setup in 60 Seconds)
 # Full ISO 8601 date-time with offset — Search Console flags a bare date as
@@ -18,7 +18,7 @@ faq:
 
 # Quick start
 
-Setting up email verification on a Discord server takes about three minutes. Watch it happen, or follow the written steps below.
+Have your allowed email domains handy. Setup takes about three minutes, including a test email to check delivery.
 
 <div class="ev-video">
   <img src="/assets/video-thumb.jpg" alt="Video: setting up EmailVerify in a Discord server" width="1280" height="720" loading="lazy">
