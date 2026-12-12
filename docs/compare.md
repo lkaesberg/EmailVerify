@@ -1,6 +1,6 @@
 ---
 title: "Discord Verification Methods Compared: Captcha, Phone, Email"
-description: Captcha bots, alt-account detection, phone verification, manual vetting, SSO and email domain verification compared. What each one actually proves about a Discord member, and which problem each one solves.
+description: What does each Discord verification method check? Compare email rules with captchas, phone checks, SSO and manual review.
 faq:
   - q: How is EmailVerify different from Guild.xyz?
     a: Both can give a Discord role to people with an email address at a domain. With Guild.xyz, members sign in on guild.xyz and connect Discord and their email to a Guild account, and the domain has to match exactly. With EmailVerify, members verify inside Discord with a 6-digit code, and wildcard rules such as @*.edu cover every matching domain. Guild.xyz covers much more than email, with 47 requirement types including wallets and tokens, and its free plan includes the email check.
@@ -16,7 +16,7 @@ faq:
 
 # Discord verification, compared
 
-Anyone with an invite link can join a Discord server. If your server belongs to a university, a company or a course, you want to know who's in it, and you want students, staff or employees to end up in the right channels without a moderator sorting them.
+A captcha can help with spam. It can’t tell you whether someone has a campus email address. Start with what you need to know about a member before you give them a role.
 
 This page compares the tools people use for that: **EmailVerify**, **Guild.xyz**, **Discord Student Hubs**, and doing it by hand. Further down are the other verification methods (captcha, phone, SSO) and what each one proves.
 

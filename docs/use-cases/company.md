@@ -1,6 +1,6 @@
 ---
 title: Discord Email Verification for Companies and Teams
-description: Restrict a Discord server to people with a working company mailbox. Verify employees, contractors and partner organisations by email domain, assign roles per domain, and keep an audit log of who verified and when.
+description: Set up Discord roles for staff and partners using their work email domains. See how to check the verification log when someone leaves.
 faq:
   - q: How do I restrict a Discord server to company employees?
     a: Add an email verification bot and set your company domain as the only allowed domain. New members must receive a code at an address on that domain before the bot grants them a role, and channels stay closed to anyone who has not verified.
@@ -12,9 +12,7 @@ faq:
 
 # Discord verification for companies and teams
 
-Plenty of companies run a Discord — for engineering chat, for a customer or partner community, for an internal social space. The problem is always the same: Discord has no concept of your organisation. Anyone with an invite link is in, invite links leak, and six months later nobody can say who half the members are.
-
-Gating on a company mailbox is the cheapest fix that actually means something. If someone can receive mail at `@yourcompany.com`, IT gave them that mailbox.
+A contractor needs the project channels. A new hire also needs the staff channels. Set a Discord role for each company’s email domain and let people verify with their work inbox.
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }

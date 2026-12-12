@@ -1,6 +1,6 @@
 ---
 title: Discord Email Verification for Universities and Schools
-description: Restrict a Discord server to verified students and staff using .edu or your institution's own domain. Separate roles for students and faculty, no student data stored in plaintext, free for most course and society servers.
+description: Give students and staff different Discord roles using your university’s email domains. Includes examples for schools outside the US.
 faq:
   - q: How do I make sure only students can join my university Discord server?
     a: Add an email verification bot and set the allowed domain to your institution's domain, for example @*.edu or @students.uni-example.de. Members must prove they receive mail at that domain before the bot grants them a role, and you deny channel access to anyone without it.
@@ -14,9 +14,7 @@ faq:
 
 # Discord verification for universities and schools
 
-A university Discord fills up fast, and not everyone who joins belongs there. Course servers get outsiders looking for coursework, society servers get spam accounts, and department servers end up with alumni, applicants and strangers mixed in with actual members — with no way to tell them apart.
-
-Email verification fixes that at the door: a member only gets a role once they've proven they receive mail at your institution's domain.
+If students and staff have different email domains, you can give each group its own Discord channels. Ask members to verify with their campus email before they see course material.
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }

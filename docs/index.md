@@ -1,13 +1,13 @@
 ---
 title: EmailVerify Bot — Email Verification for Discord
-description: Don't let just anyone into your Discord server. EmailVerify checks that members own the email address they claim and gives them roles by domain (@*.edu, your company domain, or a fixed allowlist). Free for 25 verifications a month, open source.
+description: Give Discord roles by email domain or use a guest list. Members enter a six-digit code in Discord. Each server gets 25 free verification emails a month.
 faq:
   - q: How does email verification on Discord work?
     a: The member clicks a button in your server, types their email address into a popup, and receives a 6-digit code. Entering that code back in Discord proves they control the mailbox, and the bot assigns the role you configured. There is no account to create on another website and no extra login screen.
   - q: Is EmailVerify free?
     a: Yes. Every server gets 25 verification emails per month at no cost, with every configuration feature included. About 95% of servers never exceed that. Busier servers can buy credit packs or a subscription through Discord.
-  - q: Can I restrict my Discord server to university students?
-    a: Yes. Add @*.edu as an allowed domain to accept any US university address, or add a specific domain such as @students.uni-example.de. You can also map different domains to different roles, so staff and students get separate roles automatically.
+  - q: Can I limit access to my university’s email domain?
+    a: Use your own domain, such as @students.uni-example.de. A wildcard like @*.edu accepts every matching institution. You can also map different domains to different roles, so staff and students get separate roles automatically.
   - q: Does the bot store email addresses?
     a: Not in plain text. The bot's database keeps a hash of each address (MD5 of the lowercased address), which is enough to stop the same address verifying twice; the address itself is only used to send the verification code. A hash can still be matched against an address someone already knows or guesses, so it counts as personal data, not anonymous data. If you set a log channel, each verification is posted there with the address, as your own audit trail.
   - q: Can I self-host EmailVerify?
@@ -18,13 +18,13 @@ faq:
 
 # EmailVerify Bot
 
-<span class="laurel-badge" aria-label="The #1 email verification bot for Discord since 2021"><svg class="laurel-side" viewBox="0 0 420 802" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#laurel-branch"></use></svg><span class="laurel-inner"><span class="laurel-title">#1 Email<br>Verification<br>on Discord</span><span class="laurel-sub">SINCE 2021</span></span><svg class="laurel-side laurel-side--right" viewBox="0 0 420 802" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#laurel-branch"></use></svg></span>
+<span class="laurel-badge" aria-label="Email verification for Discord since 2021"><svg class="laurel-side" viewBox="0 0 420 802" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#laurel-branch"></use></svg><span class="laurel-inner"><span class="laurel-title">Email<br>Verification<br>on Discord</span><span class="laurel-sub">SINCE 2021</span></span><svg class="laurel-side laurel-side--right" viewBox="0 0 420 802" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use xlink:href="#laurel-branch"></use></svg></span>
 
 </div>
 
-**Don't let just anyone into your Discord server.**
-Members prove they own the email address they claim, and the bot gives them the role for their email domain, so `@students.uni.edu` sees the student channels and `@staff.uni.edu` the staff ones.
-It all happens inside Discord, with a 6-digit code.
+**Give members a Discord role based on their email address.**
+Say you want students and staff in separate channels. Pick a role for `@students.uni.edu` and another for `@staff.uni.edu`.
+When a member enters the six-digit code from their inbox, EmailVerify gives them the matching role.
 { .hero-lead }
 
 :material-check-circle: **Free for 25 verification emails a month** per server. No sign-up, no payment details.
@@ -115,7 +115,7 @@ It all happens inside Discord, with a 6-digit code.
 
 ---
 
-## See it in 60 seconds
+## Watch the setup
 
 <div class="ev-video">
   <img src="/assets/video-thumb.jpg" alt="Video: setting up EmailVerify in a Discord server" width="1280" height="720" loading="lazy">
@@ -132,7 +132,7 @@ Prefer to read? The [quick start guide](setup.md) covers the same three steps.
 
 ---
 
-## Live numbers
+## EmailVerify usage right now
 
 <div class="ev-figures">
   <div class="ev-figure">
@@ -248,7 +248,7 @@ A short wizard creates the verified role for you (or uses yours), sets the allow
 
 <div class="ev-step" markdown>
 **Check delivery with `/testmail`.**
-Sends a real verification mail to an address you pick, so you find out about a spam-folder problem before your members do. Members can now click the button, verify, and get their role.
+Check your inbox and spam folder for the test email. Once it arrives, ask a member to try the verification button.
 </div>
 
 </div>
@@ -258,13 +258,13 @@ Sends a real verification mail to an address you pick, so you find out about a s
 
 ---
 
-## Why EmailVerify
+## What does an invite link tell you?
 
-An invite link is all it takes to join a Discord server. For a course, a company team or a student society, that means strangers and old accounts end up next to the people who belong there.
+A forwarded invite works just as well as one you sent yourself. If your course materials are for enrolled students only, you still need a way to check who signed up.
 
-Most servers deal with it in one of three ways. Moderators check people by hand: a screenshot of a student card, an address sent by DM. That's slow, and someone ends up keeping photos of ID cards. **Guild.xyz** has an email-domain check, but members sign in on guild.xyz and connect Discord and their email there, and each domain has to match exactly. **Discord Student Hubs** verify school addresses for Discord's directory of student servers, not for your server, and only at schools Discord has added.
+You could ask students to DM a moderator a photo of their ID. That leaves someone checking each photo by hand and puts copies of IDs in their inbox. **Guild.xyz** can check exact email domains through a separate account. **Discord Student Hubs** check school addresses for access to a school’s directory of servers.
 
-EmailVerify does one job, inside Discord. A member clicks a button, types their address, enters the code, and gets the roles for their domain. You set the rules once, and a wildcard like `@*.edu` covers every matching domain.
+With EmailVerify you can upload a class list or set a domain rule. Use a wildcard like `@*.edu` only if you want to accept addresses from any matching institution.
 
 <div class="ev-vs-wrap">
 <table class="ev-vs" role="table">
@@ -318,20 +318,20 @@ EmailVerify does one job, inside Discord. A member clicks a button, types their 
 
 ---
 
-## Free for almost everyone
+## 25 free emails per server each month
 
-Every server gets **25 verification emails per month**, no setup needed. Looking at usage stats from the past few months, **about 95% of servers send 25 or fewer per month** — so for nearly everyone reading this, the bot keeps working completely free.
+In recent months, **about 95% of servers sent 25 or fewer verification emails a month**. If that covers your server, you can stay on the free plan.
 
-If you do hit the limit, you'll get warnings at 80% and 95% before sending pauses. From there, [credit packs or a subscription](premium.md) takes over.
+The bot warns you at 80% and 95% of your allowance. If you run out, sending pauses until the next month unless you buy [credits or a subscription](premium.md).
 
 [See pricing →](premium.md){ .md-button .md-button--primary }
 [How it compares to other bots →](compare.md){ .md-button }
 
 ---
 
-## Built for transparency
+## Who runs EmailVerify?
 
-This is a single-developer project that has been running on personal infrastructure for the past five years. The source code stays open under AGPL-3.0 — fork it, audit it, self-host it. Paying servers' emails go out through Zoho ZeptoMail, a paid email delivery service with servers in the EU (GDPR-friendly); free-tier emails go out through the operator's own mail server.
+One developer has run EmailVerify since 2021. You can read the code on GitHub or host it yourself under AGPL-3.0. The free plan uses the developer’s mail server. Paid plans use Zoho ZeptoMail’s EU servers.
 
 <div class="grid" markdown>
 
@@ -346,11 +346,11 @@ This is a single-developer project that has been running on personal infrastruct
 
 ## Common questions
 
-??? question "How does email verification on Discord actually work?"
+??? question "How does email verification on Discord work?"
     The member clicks a button in your server and types their email address into a popup. The bot sends a 6-digit code to that address; entering the code back in Discord proves they control the mailbox, and the configured role is assigned. There is no account to create on another website and no extra login screen.
 
-??? question "Can I restrict my Discord server to university students?"
-    Yes. Add `@*.edu` to accept any US university address, or a specific domain like `@students.uni-example.de`. You can map several domains to several roles, so staff and students end up separated automatically. See the [university guide](use-cases/university.md).
+??? question "Can I limit access to my university’s email domain?"
+    Use your own domain, such as `@students.uni-example.de`. A wildcard like `@*.edu` accepts every matching institution. You can map several domains to several roles, so staff and students end up separated automatically. See the [university guide](use-cases/university.md).
 
 ??? question "Does the bot store email addresses?"
     Not in plain text. The bot's database keeps a hash of each address (MD5 of the lowercased address), which is enough to stop the same address verifying twice; the address itself is only used to send the code. A hash can still be matched against an address someone already knows or guesses, so it counts as personal data, not anonymous data. If you set a log channel, each verification is posted there with the address, as your own audit trail.

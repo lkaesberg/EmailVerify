@@ -1,6 +1,6 @@
 ---
 title: Discord Verification for Paid Courses, Events and Hackathons
-description: Let only registered attendees, paying students or ticket holders into a Discord server. Upload a CSV allowlist of exact email addresses (no shared domain needed) and give everyone on the list a role automatically.
+description: Use your registration CSV to assign Discord roles. Attendees verify with the email address they used to sign up.
 faq:
   - q: How do I let only paying customers into my Discord server?
     a: Export the email addresses of your paying customers from your course or checkout platform, upload the CSV to the bot with /emaillist upload, and only those exact addresses can verify. Everyone else is turned away regardless of their email domain.
@@ -14,9 +14,7 @@ faq:
 
 # Verification for courses, events and hackathons
 
-Domain rules work when everyone shares an employer or an institution. They're useless when your members have nothing in common except that they signed up — a paid course, a conference, a hackathon, a private community. Those people are on Gmail, Outlook and two hundred other providers.
-
-For that, you need an **allowlist**: a list of the exact addresses that are allowed in, and nobody else.
+Two people can have Gmail addresses and only one of them bought a ticket. Upload your registration list so the bot can check the exact address each person used at checkout.
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
