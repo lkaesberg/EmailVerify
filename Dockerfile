@@ -2,7 +2,8 @@
 # security pool -- apt 404s on libsqlite3-0, which broke every release build.
 # node:26 is the active LTS line. The trixie variant is needed for SQLCipher 4:
 # bookworm only packages SQLCipher 3.4.1, which is built on SQLite 3.15 (2016).
-FROM node:26.13.0-trixie
+# 26.15.0 is the Node.js security release of 9 Dec 2026 (TLS, HTTP/2, crypto fixes).
+FROM node:26.15.0-trixie
 
 LABEL org.opencontainers.image.licenses="AGPL-3.0-or-later"
 LABEL org.opencontainers.image.source="https://github.com/lkaesberg/EmailVerify"
