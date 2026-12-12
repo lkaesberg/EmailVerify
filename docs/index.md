@@ -32,8 +32,8 @@ When a member enters the six-digit code from their inbox, EmailVerify gives them
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
-[Quick start guide →](setup.md){ .md-button }
-[Free plan & pricing →](premium.md){ .md-button }
+[Set up your first role →](setup.md){ .md-button }
+[Compare plans & credits →](premium.md){ .md-button }
 </div>
 
 <!--

@@ -1,20 +1,29 @@
 ---
-title: EmailVerify Pricing — Free Tier and Premium Plans
-description: Each Discord server gets 25 free verification emails a month. Compare subscriptions, prepaid credits that never expire and the CSV add-on.
+title: Discord Email Verification Pricing | EmailVerify
+description: Compare 25 free emails per month, one-time credit packs and unlimited Discord verification plans. See which plan includes CSV access and the allowlist API.
 ---
 
-# Premium plans
-
-About 95% of servers stay within the 25 free emails a month. If you expect a rush at the start of term, a one-time credit pack covers the extra emails and any unused credits carry over. For steady traffic, compare the monthly plans below.
-
-All purchases run through Discord's native subscription system. Discord handles billing, refunds, and cancellations.
+# Choose a plan for your server
 
 <div class="ev-cta" markdown>
-[:fontawesome-brands-discord: Add to your server — free](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
-[Quick start guide →](setup.md){ .md-button }
+[:fontawesome-brands-discord: View prices in Discord](https://discord.com/application-directory/895056197789564969/store){ .md-button .md-button--primary }
+[Add the bot for free](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button }
 </div>
 
----
+Buy in a desktop browser or Discord for desktop. Discord shows your local price. [How to redeem a purchase](#how-to-buy)
+
+<div class="ev-choices" markdown>
+
+- **Up to 25 emails a month**<br>
+  Free for every server. Set up roles and domain rules with `/setup`.
+- **One event or enrollment rush**<br>
+  [100 credits for €2.99](#one-time-credit-packs). Pay once and keep unused credits.
+- **More than 25 emails most months**<br>
+  Compare packs with **Standard at €4.99/month** for unlimited emails. Discord calls it **EmailVerify Premium**.
+- **Sync a list of members**<br>
+  **Pro at €9.99/month** includes the API, CSV tools and unlimited emails. For CSV alone, see the [one-time unlock](#csv-unlock-one-time).
+
+</div>
 
 ## At a glance
 
