@@ -1439,3 +1439,15 @@
     padding: .35rem .5rem;
   }
 }
+
+/* Let admins match usage to a plan before the full comparison table. */
+.md-typeset .ev-choices ul { margin: 0 0 1.25rem; list-style: none; }
+.md-typeset .ev-choices li {
+  margin: 0;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--ev-border);
+  color: var(--ev-text);
+  line-height: 1.5;
+}
+.md-typeset .ev-choices li:first-child { padding-top: 0; }
+.md-typeset .ev-choices li > strong:first-child { font-size: 1.06em; }
