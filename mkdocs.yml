@@ -149,6 +149,7 @@ nav:
       - 'All commands': 'commands.md'
       - 'Compare alternatives': 'compare.md'
       - 'Allowed-email API': 'api.md'
+      - 'Verification webhooks': 'webhooks.md'
   - Use cases:
       - 'Use cases': 'use-cases/index.md'
       - 'Universities & schools': 'use-cases/university.md'

@@ -42,6 +42,7 @@ const voting = require('./utils/voting');
 const OperatorWebhook = require('./utils/OperatorWebhook');
 const analytics = require('./utils/Analytics');
 const permissions = require('./utils/permissions');
+const verificationWebhooks = require('./webhooks/VerificationWebhooks');
 
 // Verification code lifetime and the number of wrong guesses tolerated before the
 // code is invalidated. The old in-memory codes had neither, leaving a 100k-keyspace
@@ -158,6 +159,12 @@ bot.mailSender = mailSender
 // Track the ephemeral "code sent" prompt so we can delete it after code submission.
 // Values carry a timestamp so a periodic sweep can evict abandoned entries.
 const codePromptMessages = new Map()   // key: userId+guildId, value: { id, ts }
+
+// Webhook deliveries resolve guilds and alert admins from whichever shard holds the row.
+verificationWebhooks.configure({
+    resolveGuild: (guildId) => resolveGuild(guildId),
+    notifyAdmins: (opts) => ErrorNotifier.notify(opts)
+})
 
 /**
  * Verification customIds carry the guild id as a `:`-suffix (e.g. `emailModal:123`)
@@ -328,6 +335,176 @@ async function handleResendCode(interaction, guildId) {
             setTimeout(() => { interaction.deleteReply().catch(() => {}) }, 300000)
         }, premiumCheck.source, serverSettings.effectiveEmailStyle, userGuild, serverSettings, premiumCheck.votePassId)
     })
+}
+
+/**
+ * Finish a verification once the member has proven they own `email`: apply the
+ * server's duplicate mode, give the roles, record the address, displace previous
+ * holders, log it and tell the member. Every way of proving an address goes through
+ * here, so each one gets the same checks in the same order.
+ *
+ * A failure that leaves nothing changed calls `restore()` before answering, so the
+ * caller can let the member try again with the same proof.
+ *
+ * @param {object} opts
+ * @param {import('discord.js').Guild} opts.guild
+ * @param {object} opts.serverSettings
+ * @param {import('discord.js').User} opts.user   the member who is verifying
+ * @param {string} opts.email        the proven address, lowercased
+ * @param {string} opts.emailHash    md5hash(email)
+ * @param {string} opts.method       how the address was proven, e.g. 'email_code'
+ * @param {() => Promise<object>} opts.getEntitlements  the guild's entitlements
+ * @param {(payload: object) => Promise} opts.respond   shows the member the outcome
+ * @param {() => Promise} [opts.restore]  hands the proof back after a retryable failure
+ * @returns {Promise<'verified'|'email_in_use'|'failed'>} 'failed' means restore() ran
+ */
+async function completeVerification({ guild, serverSettings, user, email, emailHash, method, getEntitlements, respond, restore = async () => {} }) {
+    const language = serverSettings.language
+    // The member may have dismissed the reply; that must not stop the verification.
+    const answer = (payload) => Promise.resolve().then(() => respond(payload)).catch(() => {})
+    // Fetched at most once: outside the guild (DMs) it is a REST call.
+    let entitlementsPromise = null
+    const entitlements = () => (entitlementsPromise ??= Promise.resolve().then(getEntitlements))
+
+    // Servers that block duplicate addresses (/settings duplicate-emails): tell the
+    // member, and the admins through the log channel. The code stays consumed.
+    const refuseDuplicate = async (holderIds) => {
+        analytics.capture({ event: 'verification_code_failed', userId: user.id, guild, properties: { reason: 'email_in_use' } })
+        const usedBy = holderIds.length > 0 ? ` (already used by ${holderIds.map(id => `<@${id}>`).join(', ')})` : ' (already used)'
+        // Only the member's own mention may ping (see the success log below).
+        sendVerificationLog(guild, serverSettings, {
+            content: `🚫 <@${user.id}> → \`${email}\`${usedBy}`,
+            allowedMentions: { users: [user.id] }
+        })
+        const inUseEmbed = new EmbedBuilder()
+            .setTitle(getLocale(language, 'emailInUseTitle'))
+            .setDescription(getLocale(language, 'emailInUseDescription'))
+            .setColor(0xED4245)
+        await answer({ embeds: [inUseEmbed] })
+    }
+    // Checked here, before any role is handed out, and not when the address is
+    // typed in: only someone who received the code learns that an address is
+    // taken, so the form can't be used to look up whether another person's
+    // address is verified on this server. The claim further down repeats the
+    // check atomically for two members verifying one address at the same time.
+    if (serverSettings.duplicateMode === 'block') {
+        let holderIds
+        try {
+            holderIds = await database.getEmailHolderIds(emailHash, guild.id)
+        } catch (e) {
+            console.error('Error reading email holders:', e)
+            analytics.capture({ event: 'verification_code_failed', userId: user.id, guild, properties: { reason: 'db_error' } })
+            await restore()
+            await answer({ embeds: [createGenericErrorEmbed(language)] })
+            return 'failed'
+        }
+        if (holderIds.length > 0 && !holderIds.includes(user.id)) {
+            await refuseDuplicate(holderIds)
+            return 'email_in_use'
+        }
+    }
+
+    const { rolesToAdd, roleUnverified } = resolveVerificationRoles(guild, serverSettings, email)
+
+    // Config expects roles but none resolved (roles deleted, or a stale/failed
+    // role cache on a cross-shard fetch): don't silently verify with no roles.
+    const expectsRoles = (serverSettings.defaultRoles || []).length > 0
+        || Object.keys(serverSettings.domainRoles || {}).length > 0
+    if (rolesToAdd.length === 0 && expectsRoles) {
+        analytics.capture({ event: 'verification_code_failed', userId: user.id, guild, properties: { reason: 'role_assignment_failed', detail: 'no_roles_resolved' } })
+        await restore()
+        await permissions.notifyRoleAssignmentFailure(guild, serverSettings, language, user)
+        await answer({ embeds: [createGenericErrorEmbed(language)] })
+        return 'failed'
+    }
+
+    // Assign roles to the verifying member first: if Discord refuses, nothing
+    // has changed yet (no ownership moved, no previous holder displaced).
+    const assignedRoleNames = []
+    const addedRoles = []
+    let verifyMember = null
+    try {
+        verifyMember = await guild.members.fetch(user.id)
+        for (const role of rolesToAdd) {
+            await verifyMember.roles.add(role)
+            addedRoles.push(role)
+            assignedRoleNames.push(role.name)
+        }
+    } catch (e) {
+        // Take back any role already handed out, restore the code so the user
+        // can resubmit once the admin fixes the bot's permissions, notify
+        // admins (no `interaction`, so no duplicate followUp), and resolve the
+        // deferred reply so it doesn't hang.
+        for (const role of addedRoles) await verifyMember?.roles.remove(role).catch(() => {})
+        analytics.capture({ event: 'verification_code_failed', userId: user.id, guild, properties: { reason: 'role_assignment_failed', detail: 'role_add_error' } })
+        await restore()
+        await permissions.notifyRoleAssignmentFailure(guild, serverSettings, language, user)
+        await answer({ embeds: [createGenericErrorEmbed(language)] })
+        return 'failed'
+    }
+
+    // Persist the new verified user (first role kept in the legacy field for back-compat).
+    // What that does to other holders of the address is the server's duplicate
+    // mode. Under 'replace' the write reports whose records it replaced: a member
+    // verifying the same address at the same time (possibly on another shard) is
+    // then displaced below instead of keeping the roles with no record.
+    const primaryRoleId = (serverSettings.defaultRoles && serverSettings.defaultRoles[0]) || (rolesToAdd[0] && rolesToAdd[0].id) || ''
+    const { owned, blocked, previousHolderIds } = await takeEmailOwnership(new EmailUser(emailHash, user.id, guild.id, primaryRoleId, 0), serverSettings.duplicateMode)
+    if (blocked) {
+        // Another member claimed the address since the check above. The roles
+        // stay if this member is verified here through a different address.
+        if (!await database.userHasEmailInGuild(user.id, guild.id)) {
+            for (const role of addedRoles) await verifyMember.roles.remove(role).catch(() => {})
+        }
+        await refuseDuplicate(await database.getEmailHolderIds(emailHash, guild.id).catch(() => []))
+        return 'email_in_use'
+    }
+    if (!owned) {
+        // Roles without a record would let the next holder of this email verify
+        // without displacing this member: take the roles back and keep the code.
+        for (const role of addedRoles) await verifyMember.roles.remove(role).catch(() => {})
+        analytics.capture({ event: 'verification_code_failed', userId: user.id, guild, properties: { reason: 'db_error' } })
+        await restore()
+        await answer({ embeds: [createGenericErrorEmbed(language)] })
+        return 'failed'
+    }
+    if (roleUnverified) {
+        await verifyMember.roles.remove(roleUnverified).catch(() => {})
+    }
+
+    // Only now unverify the previous holders of this email.
+    displacePreviousHolders(guild, previousHolderIds, rolesToAdd, roleUnverified, language)
+        .catch(e => console.error('Error displacing previous email holder:', e))
+
+    // The address is member input and may contain a backtick that ends the
+    // code span, so only the member's own mention may ping.
+    const rolesText = assignedRoleNames.length > 0 ? ` [${assignedRoleNames.join(', ')}]` : ''
+    await sendVerificationLog(guild, serverSettings, {
+        content: `✅ <@${user.id}> → \`${email}\`${rolesText}`,
+        allowedMentions: { users: [user.id] }
+    })
+    // The server's webhook, if it has one (Pro). Not awaited: delivery is queued and
+    // retried on its own, and must never hold up the member's reply.
+    verificationWebhooks.onVerified({ guild, user, email, roles: addedRoles, method, getEntitlements: entitlements })
+
+    const successEmbed = createVerificationSuccessEmbed(language, assignedRoleNames, guild.name, guild.iconURL({ dynamic: true }))
+    // Free servers carry a "Get EmailVerify for your server" link: the member
+    // who just verified may run a community of their own. Subscribers don't.
+    const successComponents = []
+    if (premiumManager.enabled && !premiumManager.getSubscriptionTier(await entitlements())) {
+        const getBotRow = buildGetBotRow(language)
+        if (getBotRow) successComponents.push(getBotRow)
+    }
+    await answer({ embeds: [successEmbed], components: successComponents })
+
+    // Track successful verification (global and per-guild) and clear the rate limiter
+    // so a returning user isn't stuck behind the escalating email-send backoff.
+    serverStatsAPI.increaseVerifiedUsers()
+    database.incrementVerifications(guild.id)
+    analytics.capture({ event: 'verification_completed', userId: user.id, guild, properties: { roles_assigned: assignedRoleNames.length, method } })
+    database.clearEmailRateLimit(user.id, guild.id)
+
+    return 'verified'
 }
 
 bot.commands = new Discord.Collection();
@@ -612,6 +789,8 @@ bot.once('clientReady', async () => {
         serverStatsAPI.app.listen(serverStatsAPI.port, () => {
             console.log(`App listening on port ${serverStatsAPI.port}!`)
         })
+        // Retries of webhook events that failed on the shard that sent them first.
+        database.migrated.then((ok) => { if (ok) verificationWebhooks.startSweeper() })
         rl = readline.createInterface(stdin, stdout)
         rl.on("line", async command => {
             switch (command) {
@@ -1534,159 +1713,33 @@ bot.on('interactionCreate', async interaction => {
                     autoDelete(15000)
                     return
                 }
-                // If anything below fails before roles are assigned, restore the pending row
-                // (with its remaining TTL) so the user can resubmit the same code instead of
-                // burning another email send from the guild's quota.
-                const restorePending = () => database.setPendingVerification(interaction.user.id, userGuild.id, {
-                    code: pending.code,
+                const outcome = await completeVerification({
+                    guild: userGuild,
+                    serverSettings,
+                    user: interaction.user,
+                    email: pending.logEmail,
                     emailHash: pending.emailHash,
-                    logEmail: pending.logEmail,
-                    expiresAt: pending.expiresAt
-                }).catch(() => {})
-
-                // Servers that block duplicate addresses (/settings duplicate-emails): tell the
-                // member, and the admins through the log channel. The code stays consumed.
-                const refuseDuplicate = async (holderIds) => {
-                    analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'email_in_use' } })
-                    const usedBy = holderIds.length > 0 ? ` (already used by ${holderIds.map(id => `<@${id}>`).join(', ')})` : ' (already used)'
-                    // Only the member's own mention may ping (see the success log below).
-                    sendVerificationLog(userGuild, serverSettings, {
-                        content: `🚫 <@${interaction.user.id}> → \`${pending.logEmail}\`${usedBy}`,
-                        allowedMentions: { users: [interaction.user.id] }
-                    })
-                    const inUseEmbed = new EmbedBuilder()
-                        .setTitle(getLocale(language, 'emailInUseTitle'))
-                        .setDescription(getLocale(language, 'emailInUseDescription'))
-                        .setColor(0xED4245)
-                    await interaction.editReply({ embeds: [inUseEmbed] }).catch(() => {})
+                    method: 'email_code',
+                    getEntitlements: () => getEntitlementsForGuild(userGuild.id, interaction),
+                    respond: (payload) => interaction.editReply(payload),
+                    // If anything fails before roles are assigned, restore the pending row
+                    // (with its remaining TTL) so the user can resubmit the same code instead
+                    // of burning another email send from the guild's quota.
+                    restore: () => database.setPendingVerification(interaction.user.id, userGuild.id, {
+                        code: pending.code,
+                        emailHash: pending.emailHash,
+                        logEmail: pending.logEmail,
+                        expiresAt: pending.expiresAt
+                    }).catch(() => {})
+                })
+                if (outcome === 'failed') {
+                    // The code was handed back: keep the prompt so the member can retry.
+                    autoDelete(15000)
+                } else {
+                    // Verified, or refused as a duplicate: the code is spent either way.
                     cleanupCodePrompt()
                     autoDelete(20000)
                 }
-                // Checked here, before any role is handed out, and not when the address is
-                // typed in: only someone who received the code learns that an address is
-                // taken, so the form can't be used to look up whether another person's
-                // address is verified on this server. The claim further down repeats the
-                // check atomically for two members verifying one address at the same time.
-                if (serverSettings.duplicateMode === 'block') {
-                    let holderIds
-                    try {
-                        holderIds = await database.getEmailHolderIds(pending.emailHash, userGuild.id)
-                    } catch (e) {
-                        console.error('Error reading email holders:', e)
-                        analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'db_error' } })
-                        await restorePending()
-                        await interaction.editReply({ embeds: [createGenericErrorEmbed(language)] }).catch(() => {})
-                        autoDelete(15000)
-                        return
-                    }
-                    if (holderIds.length > 0 && !holderIds.includes(interaction.user.id)) {
-                        await refuseDuplicate(holderIds)
-                        return
-                    }
-                }
-
-                const { rolesToAdd, roleUnverified } = resolveVerificationRoles(userGuild, serverSettings, pending.logEmail)
-
-                // Config expects roles but none resolved (roles deleted, or a stale/failed
-                // role cache on a cross-shard fetch): don't silently verify with no roles.
-                const expectsRoles = (serverSettings.defaultRoles || []).length > 0
-                    || Object.keys(serverSettings.domainRoles || {}).length > 0
-                if (rolesToAdd.length === 0 && expectsRoles) {
-                    analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'role_assignment_failed', detail: 'no_roles_resolved' } })
-                    await restorePending()
-                    await permissions.notifyRoleAssignmentFailure(userGuild, serverSettings, language, interaction.user)
-                    await interaction.editReply({ embeds: [createGenericErrorEmbed(language)] }).catch(() => {})
-                    autoDelete(15000)
-                    return
-                }
-
-                // Assign roles to the verifying member first: if Discord refuses, nothing
-                // has changed yet (no ownership moved, no previous holder displaced).
-                const assignedRoleNames = []
-                const addedRoles = []
-                let verifyMember = null
-                try {
-                    verifyMember = await userGuild.members.fetch(interaction.user.id)
-                    for (const role of rolesToAdd) {
-                        await verifyMember.roles.add(role)
-                        addedRoles.push(role)
-                        assignedRoleNames.push(role.name)
-                    }
-                } catch (e) {
-                    // Take back any role already handed out, restore the code so the user
-                    // can resubmit once the admin fixes the bot's permissions, notify
-                    // admins (no `interaction`, so no duplicate followUp), and resolve the
-                    // deferred reply so it doesn't hang.
-                    for (const role of addedRoles) await verifyMember?.roles.remove(role).catch(() => {})
-                    analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'role_assignment_failed', detail: 'role_add_error' } })
-                    await restorePending()
-                    await permissions.notifyRoleAssignmentFailure(userGuild, serverSettings, language, interaction.user)
-                    await interaction.editReply({ embeds: [createGenericErrorEmbed(language)] }).catch(() => {})
-                    autoDelete(15000)
-                    return
-                }
-
-                // Persist the new verified user (first role kept in the legacy field for back-compat).
-                // What that does to other holders of the address is the server's duplicate
-                // mode. Under 'replace' the write reports whose records it replaced: a member
-                // verifying the same address at the same time (possibly on another shard) is
-                // then displaced below instead of keeping the roles with no record.
-                const primaryRoleId = (serverSettings.defaultRoles && serverSettings.defaultRoles[0]) || (rolesToAdd[0] && rolesToAdd[0].id) || ''
-                const { owned, blocked, previousHolderIds } = await takeEmailOwnership(new EmailUser(pending.emailHash, interaction.user.id, userGuild.id, primaryRoleId, 0), serverSettings.duplicateMode)
-                if (blocked) {
-                    // Another member claimed the address since the check above. The roles
-                    // stay if this member is verified here through a different address.
-                    if (!await database.userHasEmailInGuild(interaction.user.id, userGuild.id)) {
-                        for (const role of addedRoles) await verifyMember.roles.remove(role).catch(() => {})
-                    }
-                    await refuseDuplicate(await database.getEmailHolderIds(pending.emailHash, userGuild.id).catch(() => []))
-                    return
-                }
-                if (!owned) {
-                    // Roles without a record would let the next holder of this email verify
-                    // without displacing this member: take the roles back and keep the code.
-                    for (const role of addedRoles) await verifyMember.roles.remove(role).catch(() => {})
-                    analytics.capture({ event: 'verification_code_failed', userId: interaction.user.id, guild: userGuild, properties: { reason: 'db_error' } })
-                    await restorePending()
-                    await interaction.editReply({ embeds: [createGenericErrorEmbed(language)] }).catch(() => {})
-                    autoDelete(15000)
-                    return
-                }
-                if (roleUnverified) {
-                    await verifyMember.roles.remove(roleUnverified).catch(() => {})
-                }
-
-                // Only now unverify the previous holders of this email.
-                displacePreviousHolders(userGuild, previousHolderIds, rolesToAdd, roleUnverified, language)
-                    .catch(e => console.error('Error displacing previous email holder:', e))
-
-                // The address is member input and may contain a backtick that ends the
-                // code span, so only the member's own mention may ping.
-                const rolesText = assignedRoleNames.length > 0 ? ` [${assignedRoleNames.join(', ')}]` : ''
-                await sendVerificationLog(userGuild, serverSettings, {
-                    content: `✅ <@${interaction.user.id}> → \`${pending.logEmail}\`${rolesText}`,
-                    allowedMentions: { users: [interaction.user.id] }
-                })
-
-                const successEmbed = createVerificationSuccessEmbed(language, assignedRoleNames, userGuild.name, userGuild.iconURL({ dynamic: true }))
-                // Free servers carry a "Get EmailVerify for your server" link: the member
-                // who just verified may run a community of their own. Subscribers don't.
-                const successComponents = []
-                if (premiumManager.enabled && !premiumManager.getSubscriptionTier(await getEntitlementsForGuild(userGuild.id, interaction))) {
-                    const getBotRow = buildGetBotRow(language)
-                    if (getBotRow) successComponents.push(getBotRow)
-                }
-                await interaction.editReply({ embeds: [successEmbed], components: successComponents }).catch(() => {})
-
-                // Track successful verification (global and per-guild) and clear the rate limiter
-                // so a returning user isn't stuck behind the escalating email-send backoff.
-                serverStatsAPI.increaseVerifiedUsers()
-                database.incrementVerifications(userGuild.id)
-                analytics.capture({ event: 'verification_completed', userId: interaction.user.id, guild: userGuild, properties: { roles_assigned: assignedRoleNames.length } })
-                database.clearEmailRateLimit(interaction.user.id, userGuild.id)
-
-                cleanupCodePrompt()
-                autoDelete(20000)
             })
             return
         }

@@ -35,6 +35,7 @@ Buy in a desktop browser or Discord for desktop. Discord shows your local price.
 | **Premium delivery** (paid email service, more mail reaches the inbox) | Optional, credit-funded (1 credit / mail) | ✓ Always on | ✓ Always on |
 | **CSV import & export** | — | — | ✓ |
 | **Allowed-email API** | — | — | ✓ |
+| **Verification webhooks** (Zapier, Make, your systems) | — | — | ✓ |
 | **Monthly limit warnings (80% / 95% / 100%)** | ✓ | n/a | n/a |
 | **Domain rules, role mapping, blacklist** | ✓ | ✓ | ✓ |
 | **Privacy-first storage (hashed emails)** | ✓ | ✓ | ✓ |
@@ -99,6 +100,7 @@ Everything in Standard, plus the CSV features:
 - :material-file-upload: **Upload allowlists.** `/emaillist upload` accepts a CSV of specific addresses. Only those exact addresses can verify, regardless of domain. Useful for invite-only events, paid courses, alumni groups.
 - :material-file-download: **Export verification logs.** `/export logs` writes every verification (with timestamp, user ID, email, role tags) to CSV. Useful for compliance, audit trails, or just keeping records.
 - :material-api: **Allowed-email API.** Sync the allowlist straight from your own systems — a student information system, an HR export, a nightly cron job — instead of re-uploading a CSV by hand. Run `/api token generate` for an access token, then add, remove or clear addresses over HTTPS. See the [API guide](api.md).
+- :material-webhook: **Verification webhooks.** Every member who verifies is sent, signed, to a URL you choose: Zapier, Make, n8n or your own endpoint, to fill a spreadsheet or CRM or start a welcome email. Set it with `/webhook set`. See the [webhook guide](webhooks.md).
 
 Best for: closed groups where the membership list is known up front, organisations with audit obligations.
 

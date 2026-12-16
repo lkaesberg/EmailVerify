@@ -434,6 +434,43 @@ class Database {
             await m.run("ALTER TABLE userEmails_v2 RENAME TO userEmails")
             await m.run("CREATE INDEX IF NOT EXISTS idx_userEmails_user_guild ON userEmails(userID, guildID)")
         })
+        this.runMigration(32, async (m) => {
+            // Verification webhooks (Pro): one endpoint per server. The secret signs
+            // every request and has to be readable to do that, so unlike API tokens it
+            // is stored as is (the database file itself is encrypted at rest).
+            // failedEvents counts events in a row that used up all their retries; the
+            // webhook is switched off (disabledAt) when it gets too high.
+            await m.run(`CREATE TABLE IF NOT EXISTS guild_webhooks(
+                guildID TEXT PRIMARY KEY,
+                url TEXT NOT NULL,
+                secret TEXT NOT NULL,
+                createdAt INTEGER NOT NULL,
+                createdBy TEXT,
+                lastAttemptAt INTEGER,
+                lastSuccessAt INTEGER,
+                lastStatus INTEGER,
+                lastError TEXT,
+                failedEvents INTEGER NOT NULL DEFAULT 0,
+                disabledAt INTEGER
+            );`)
+            // Events waiting to be delivered, or to be retried. A row is deleted once
+            // delivered or given up on, so addresses stay here for hours at most.
+            // lockedUntil is a short claim, so two shards never send the same row.
+            await m.run(`CREATE TABLE IF NOT EXISTS webhook_deliveries(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                guildID TEXT NOT NULL,
+                userID TEXT,
+                eventId TEXT NOT NULL UNIQUE,
+                eventType TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                nextAttemptAt INTEGER NOT NULL,
+                lockedUntil INTEGER NOT NULL DEFAULT 0,
+                createdAt INTEGER NOT NULL
+            );`)
+            await m.run("CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_due ON webhook_deliveries(nextAttemptAt)")
+            await m.run("CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_guild ON webhook_deliveries(guildID)")
+        })
     }
 
     /**
@@ -554,6 +591,8 @@ class Database {
         // account's address within its TTL.
         this.db.run("DELETE FROM pending_verifications WHERE userID = ?;", [userID])
         this.db.run("DELETE FROM email_rate_limits WHERE userID = ?;", [userID])
+        // Undelivered webhook events carry the member's address.
+        this.db.run("DELETE FROM webhook_deliveries WHERE userID = ?;", [userID])
     }
 
     deleteServerData(guildID) {
@@ -567,6 +606,9 @@ class Database {
         this.db.run("DELETE FROM guild_api_tokens WHERE guildID = ?;", [guildID])
         this.db.run("DELETE FROM pending_verifications WHERE guildID = ?;", [guildID])
         this.db.run("DELETE FROM email_rate_limits WHERE guildID = ?;", [guildID])
+        // The webhook would otherwise start sending again once the bot is re-added.
+        this.db.run("DELETE FROM guild_webhooks WHERE guildID = ?;", [guildID])
+        this.db.run("DELETE FROM webhook_deliveries WHERE guildID = ?;", [guildID])
         // Purchased credits and the CSV unlock stay with the server, but the opt-in to
         // spend them on every send does not: a re-added server starts on the free tier.
         this.db.run("UPDATE guild_premium SET mailMode = 'free' WHERE guildID = ?;", [guildID])
@@ -1718,6 +1760,179 @@ class Database {
                     return resolve(false)
                 }
                 resolve(this.changes > 0)
+            })
+        })
+    }
+
+    // ---------------------------------------------------------------------------
+    // Verification webhooks (Pro)
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Store (or replace) a server's webhook. Setting it again, even to the same URL,
+     * issues a new secret and switches a disabled webhook back on.
+     */
+    setGuildWebhook(guildID, url, secret, createdBy) {
+        return new Promise((resolve, reject) => {
+            this.db.run(
+                `INSERT INTO guild_webhooks (guildID, url, secret, createdAt, createdBy)
+                 VALUES (?, ?, ?, ?, ?)
+                 ON CONFLICT(guildID) DO UPDATE SET url = excluded.url,
+                                                    secret = excluded.secret,
+                                                    createdAt = excluded.createdAt,
+                                                    createdBy = excluded.createdBy,
+                                                    lastAttemptAt = NULL,
+                                                    lastSuccessAt = NULL,
+                                                    lastStatus = NULL,
+                                                    lastError = NULL,
+                                                    failedEvents = 0,
+                                                    disabledAt = NULL`,
+                [guildID, url, secret, Date.now(), createdBy || null],
+                (err) => err ? reject(err) : resolve()
+            )
+        })
+    }
+
+    /** The server's webhook row, or null. Includes the secret: never show it again. */
+    getGuildWebhook(guildID) {
+        return new Promise((resolve) => {
+            this.db.get("SELECT * FROM guild_webhooks WHERE guildID = ?", [guildID], (err, row) => {
+                if (err) console.error('Error reading webhook:', err)
+                resolve(row || null)
+            })
+        })
+    }
+
+    /** Remove the webhook and drop its undelivered events. Resolves whether one existed. */
+    deleteGuildWebhook(guildID) {
+        const db = this.db
+        return new Promise((resolve) => {
+            db.run("DELETE FROM guild_webhooks WHERE guildID = ?", [guildID], function (err) {
+                if (err) console.error('Error removing webhook:', err)
+                const existed = !err && this.changes > 0
+                db.run("DELETE FROM webhook_deliveries WHERE guildID = ?", [guildID], () => resolve(existed))
+            })
+        })
+    }
+
+    /**
+     * Record how a delivery attempt went. `eventFailed` marks an event that used up
+     * all its retries; those are counted in a row (a success resets the count), and the
+     * new count is returned so the caller can switch the webhook off.
+     */
+    recordWebhookAttempt(guildID, { ok, status, error, eventFailed }) {
+        const now = Date.now()
+        return new Promise((resolve) => {
+            this.db.get(
+                `UPDATE guild_webhooks SET
+                    lastAttemptAt = ?,
+                    lastStatus = ?,
+                    lastError = ?,
+                    lastSuccessAt = CASE WHEN ? THEN ? ELSE lastSuccessAt END,
+                    failedEvents = CASE WHEN ? THEN 0 WHEN ? THEN failedEvents + 1 ELSE failedEvents END
+                 WHERE guildID = ?
+                 RETURNING failedEvents`,
+                [now, status ?? null, ok ? null : (error || null), ok ? 1 : 0, now, ok ? 1 : 0, eventFailed ? 1 : 0, guildID],
+                (err, row) => {
+                    if (err) console.error('Error recording webhook attempt:', err)
+                    resolve(row ? row.failedEvents : null)
+                }
+            )
+        })
+    }
+
+    /** Switch a webhook off after repeated failures. Resolves whether this call did it. */
+    disableGuildWebhook(guildID) {
+        const db = this.db
+        return new Promise((resolve) => {
+            db.run("UPDATE guild_webhooks SET disabledAt = ? WHERE guildID = ? AND disabledAt IS NULL", [Date.now(), guildID], function (err) {
+                if (err) console.error('Error disabling webhook:', err)
+                const changed = !err && this.changes > 0
+                db.run("DELETE FROM webhook_deliveries WHERE guildID = ?", [guildID], () => resolve(changed))
+            })
+        })
+    }
+
+    /**
+     * Queue an event. At most `maxQueued` undelivered events per server: an endpoint
+     * that has been down for a while must not grow the table without bound. Resolves
+     * the new row id, or null when the queue is full or the write failed.
+     */
+    enqueueWebhookDelivery({ guildID, userID, eventId, eventType, payload, maxQueued }) {
+        const now = Date.now()
+        return new Promise((resolve) => {
+            this.db.get(
+                `INSERT INTO webhook_deliveries (guildID, userID, eventId, eventType, payload, nextAttemptAt, createdAt)
+                 SELECT ?, ?, ?, ?, ?, ?, ?
+                 WHERE (SELECT COUNT(*) FROM webhook_deliveries WHERE guildID = ?) < ?
+                 RETURNING id`,
+                [guildID, userID || null, eventId, eventType, payload, now, now, guildID, maxQueued],
+                (err, row) => {
+                    if (err) console.error('Error queueing webhook event:', err)
+                    resolve(row ? row.id : null)
+                }
+            )
+        })
+    }
+
+    /**
+     * Claim a due delivery for `lockMs`. Resolves the row when this caller got it, or
+     * null when it is not due, already claimed by another shard, or gone.
+     */
+    claimWebhookDelivery(id, lockMs) {
+        const now = Date.now()
+        return new Promise((resolve) => {
+            this.db.get(
+                `UPDATE webhook_deliveries SET lockedUntil = ?
+                 WHERE id = ? AND lockedUntil <= ? AND nextAttemptAt <= ?
+                 RETURNING *`,
+                [now + lockMs, id, now, now],
+                (err, row) => {
+                    if (err) console.error('Error claiming webhook delivery:', err)
+                    resolve(row || null)
+                }
+            )
+        })
+    }
+
+    /** Ids of deliveries that are due and not claimed, oldest first. */
+    listDueWebhookDeliveries(limit) {
+        const now = Date.now()
+        return new Promise((resolve) => {
+            this.db.all(
+                "SELECT id FROM webhook_deliveries WHERE nextAttemptAt <= ? AND lockedUntil <= ? ORDER BY nextAttemptAt LIMIT ?",
+                [now, now, limit],
+                (err, rows) => {
+                    if (err) console.error('Error listing webhook deliveries:', err)
+                    resolve((rows || []).map(r => r.id))
+                }
+            )
+        })
+    }
+
+    /** Delivered or given up on: the row (and the address in it) goes. */
+    deleteWebhookDelivery(id) {
+        return new Promise((resolve) => {
+            this.db.run("DELETE FROM webhook_deliveries WHERE id = ?", [id], () => resolve())
+        })
+    }
+
+    /** Count one more attempt and release the claim until `nextAttemptAt`. */
+    rescheduleWebhookDelivery(id, attempts, nextAttemptAt) {
+        return new Promise((resolve) => {
+            this.db.run(
+                "UPDATE webhook_deliveries SET attempts = ?, nextAttemptAt = ?, lockedUntil = 0 WHERE id = ?",
+                [attempts, nextAttemptAt, id],
+                () => resolve()
+            )
+        })
+    }
+
+    /** Undelivered events, for /webhook status. */
+    countWebhookDeliveries(guildID) {
+        return new Promise((resolve) => {
+            this.db.get("SELECT COUNT(*) AS n FROM webhook_deliveries WHERE guildID = ?", [guildID], (err, row) => {
+                resolve(row ? row.n : 0)
             })
         })
     }

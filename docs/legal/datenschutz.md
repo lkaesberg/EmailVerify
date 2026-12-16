@@ -59,6 +59,12 @@ verlässt.
 - **Server-ID**, gekaufte Guthaben (Anzahl), Status der CSV-Freischaltung,
   Discord-Entitlement-IDs.
 - Aggregierte Statistiken (Mails gesendet pro Monat / gesamt) je Server.
+- **Verifizierungs-Webhooks (Pro):** Richten Server-Administratoren mit
+  `/webhook set` einen Webhook ein, senden wir bei jeder Verifizierung auf diesem
+  Server die E-Mail-Adresse, die Discord-Nutzer-ID, den Nutzernamen, die
+  vergebenen Rollen und die Server-ID an die von ihnen gewählte URL. Über dieses
+  Ziel entscheidet der Server-Betreiber. Bis zur Zustellung, höchstens etwa
+  zweieinhalb Stunden, bewahren wir das Ereignis auf; danach wird es gelöscht.
 
 ### 2.4 Server-Logs (technisch)
 
@@ -260,6 +266,11 @@ are not retained. The bot database is encrypted at rest (SQLCipher, AES-256).
   grant the bonus and prevent double counting, and DM you a confirmation. `/vote`
   stores which server your votes go to. `/data delete-user` removes your ID from
   these records.
+- **Verification webhooks (Pro):** if a server's admins set a webhook with
+  `/webhook set`, each verification on that server sends the email address, Discord
+  user ID, username, roles given and server ID to the URL they chose. The server's
+  operator decides where it goes. We keep the event until it is delivered, at most
+  about two and a half hours, then delete it.
 
 **Legal bases:** GDPR Art. 6(1)(b) (contract: verification, paid features),
 6(1)(f) (legitimate interest: anti-abuse, stability, setup reminders, vote

@@ -165,6 +165,20 @@ the one-time CSV unlock does not include it.
 | `/api token status` | Show when the token was created and last used, plus the current list size |
 | `/api token revoke` | Permanently disable the token |
 
+### 🪝 Verification webhooks (Pro)
+
+Send every verification on this server to a URL you choose, such as Zapier, Make, n8n
+or your own endpoint. See the [webhook guide](webhooks.md) for the event format and
+how to check signatures. Requires the **Pro** subscription; `/webhook remove` works
+on every plan.
+
+| Command | Description |
+|---------|-------------|
+| `/webhook set url:<url>` | Send verifications to this URL; shows a new signing secret once |
+| `/webhook test` | Send a sample `webhook.test` event now and show whether it arrived |
+| `/webhook status` | Show the endpoint's host, whether it is on, and the last delivery |
+| `/webhook remove` | Stop sending verifications and drop events still waiting |
+
 ### 💎 Premium
 
 Manage paid plans, credit packs, and the CSV unlock.
