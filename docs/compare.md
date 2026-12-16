@@ -1,37 +1,158 @@
 ---
-title: "Discord Verification Methods Compared: Captcha, Phone, Email"
-description: What does each Discord verification method check? Compare email rules with captchas, phone checks, SSO and manual review.
+title: "Best Discord Verification Bots (2026): What Each One Proves"
+description: Captcha, alt detection, Roblox, tokens or email. Discord verification bots check different things. See what each proves, how members verify and what it costs.
 faq:
+  - q: What is the best Discord verification bot?
+    a: It depends on what you need to know about a member. To stop raid scripts, use a captcha or anti-raid bot such as Captcha.bot or Security Bot. To keep out second accounts, use alt-account detection such as Double Counter. For Roblox groups, use Bloxlink or RoVer, and for token holders use Collab.Land or Guild.xyz. To let in only people with a school or work email address, use an email verification bot such as EmailVerify. Many servers run two of these side by side.
+  - q: What is the difference between a captcha bot and an email verification bot on Discord?
+    a: A captcha bot proves the member is a human rather than a script. An email verification bot proves the member controls a mailbox at a domain you chose. They answer different questions, and a server that needs to know who someone is gains nothing from a captcha.
+  - q: Can I use a captcha bot and an email verification bot together?
+    a: Yes. They don't get in each other's way. A common setup is a captcha or anti-raid bot that screens joins, and EmailVerify giving the role that opens your member channels. Make sure each bot's own role sits above the roles it hands out.
+  - q: Is Discord's built-in verification level enough?
+    a: Discord's verification levels check the joining account itself, for example a verified email on the Discord account, account age, time in the server or a verified phone number. Rules Screening on Community servers makes members accept your rules. None of these say anything about the person's relationship to your organisation, so they slow down spam but cannot limit a server to students or employees.
   - q: How is EmailVerify different from Guild.xyz?
     a: Both can give a Discord role to people with an email address at a domain. With Guild.xyz, members sign in on guild.xyz and connect Discord and their email to a Guild account, and the domain has to match exactly. With EmailVerify, members verify inside Discord with a 6-digit code, and wildcard rules such as @*.edu cover every matching domain. Guild.xyz covers much more than email, with 47 requirement types including wallets and tokens, and its free plan includes the email check.
   - q: Do Discord Student Hubs verify members of my server?
     a: No. A Student Hub verifies a school email address to let a student into Discord's hub for that school, where students find classmates and student-run servers. Discord notes that servers listed in a hub may include non-students. To control who gets into your own server and which channels they see, you need a verification bot such as EmailVerify.
-  - q: What is the difference between a captcha bot and an email verification bot on Discord?
-    a: A captcha bot proves the member is a human rather than a script. An email verification bot proves the member controls a mailbox at a domain you chose. They answer different questions, and a server that needs to know who someone is gains nothing from a captcha.
-  - q: Is Discord's built-in verification level enough?
-    a: Discord's verification levels apply friction based on account age, a verified email on the Discord account, or a phone number. None of them tell you anything about the person's relationship to your organisation, so they reduce drive-by spam but cannot gate a server to students or employees.
   - q: What is the best way to verify students on Discord?
     a: Email domain verification against your institution's domain. It proves the member receives mail at that domain, and unlike ID or student-card checks it requires no manual review and stores no documents.
 ---
 
-# Discord verification, compared
+# Discord verification bots, compared by what they prove
 
-A captcha can help with spam. It can’t tell you whether someone has a campus email address. Start with what you need to know about a member before you give them a role.
+There is no single best Discord verification bot, because they check different things. A captcha bot proves a member is a human. An alt detector checks that the account isn't someone's second one. A Roblox or token bot proves they own a game account or a wallet. An email verification bot proves they receive mail at a domain you chose.
 
-This page compares the tools people use for that: **EmailVerify**, **Guild.xyz**, **Discord Student Hubs**, and doing it by hand. Further down are the other verification methods (captcha, phone, SSO) and what each one proves.
+So start with what you need to know about a member before they get a role. The table below matches each question to a type of bot. Further down are the bots themselves, with prices, and how to set one up.
 
 !!! note "Written by the developer of EmailVerify"
-    So read the framing with that in mind. Facts about other products come from their own websites and documentation as of October 2026, with links in the sources below. If something is out of date, write to [contact@wksolutions.de](mailto:contact@wksolutions.de) and we'll fix it.
+    So read the framing with that in mind. Facts about other products come from their own websites and documentation, as of December 2026 (Guild.xyz and Student Hubs as of October 2026), with links in the sources. If something is out of date, write to [contact@wksolutions.de](mailto:contact@wksolutions.de) and we'll fix it.
+
+## Which verification bot for which job { #quick-answer }
+
+<div class="ev-compare" markdown>
+
+| You need to… | Use | For example |
+|---|---|---|
+| Stop raid scripts and mass bot joins | A captcha or anti-raid bot | [Captcha.bot](#captcha-and-anti-raid-bots), [Security Bot](#captcha-and-anti-raid-bots) |
+| Keep out second accounts of people you banned | Alt-account detection | [Double Counter](#alt-account-detection), Security Bot (Premium) |
+| Let in only people from your university, company or course | Email verification | [EmailVerify](#email-verification-bots), [Guild.xyz](#guild-xyz) |
+| Let in only members of your Roblox group | Roblox verification | [Bloxlink, RoVer](#roblox-verification-bots) |
+| Let in only holders of your token or NFT | Token gating | [Collab.Land, Guild.xyz](#token-gating-bots) |
+| Slow down spam without adding a bot | Discord's own settings | [Verification levels and Rules Screening](#built-in) |
+
+</div>
+
+Many servers need two of these. A university server that gets raided runs a captcha bot for the raids and email verification for membership. The two don't get in each other's way.
 
 ---
 
-## The problem
+## Every verification method, and what it proves
 
-A Discord invite doesn't know who is using it. A course server ends up with people from other cohorts, a society server with alumni and strangers, a company server with someone's ex-contractor. Discord itself can't tell them apart: a verified Discord email or phone number says nothing about whether someone studies or works with you.
+<div class="ev-compare" markdown>
 
-What the admin actually wants is simple to state: let in people with an address at our domain, give them the matching role, keep everyone else out.
+| Approach | What it actually proves | Good for | Weak point |
+|---|---|---|---|
+| **Captcha / "click to verify"** | A human, or at least a browser, completed a challenge | Blocking raid scripts and bulk bot joins | Says nothing about *who* the person is |
+| **Alt-account detection** | The account doesn't look like a second account of someone already known | Ban evasion, repeat troublemakers | Heuristic, so both false positives and misses |
+| **Discord's built-in levels** | Account age, a verified Discord email, or a phone number | Cheap baseline friction, zero setup | Nothing about the person's real-world affiliation |
+| **Roblox account linking** | Ownership of a Roblox account, and its groups and ranks | Roblox game and group communities | Only meaningful if your community lives on Roblox |
+| **Token gating** | A connected wallet holds a token or NFT | Web3 projects and holder-only channels | Requires members to connect a crypto wallet |
+| **Manual vetting** | Whatever your moderators can judge | Small, high-trust communities | Doesn't scale, inconsistent, slow at intake |
+| **Email domain verification** | Control of a mailbox at a domain **you** choose | Students, employees, customers, ticket holders | Only as meaningful as who controls the domain |
+| **SSO / OAuth** | A live account in your identity provider | Enterprises with Entra ID or Workspace | Heavy setup, needs IT, rare on Discord |
 
-## What people use today
+</div>
+
+The line that matters: **captcha and alt detection answer "is this a real, new person?", email and SSO answer "is this person one of ours?"** A university server that installs a captcha bot has not limited itself to students, however strict the captcha.
+
+---
+
+## The bots, side by side { #bots }
+
+<div class="ev-compare" markdown>
+
+| Bot | What it checks | How the member verifies | Free plan | Paid from |
+|---|---|---|---|---|
+| **Captcha.bot** | A captcha challenge; flags suspicious accounts | Web verification on the free plan; image verification on Premium | Yes, one verified role | $4.99/month |
+| **Security Bot** | An adaptive check of account age, avatar, past attempts and join rate, or an image captcha, one-click button or web check | In Discord (captcha, button) or a web check on securitybot.gg | Yes | $4.99/month, which adds VPN and alt checks |
+| **Double Counter** | The device, browser and connection, matched against earlier verifications; refuses VPNs, proxies and Tor | A verification link on verify.doublecounter.gg | Yes | $9.99/month |
+| **Bloxlink** | Ownership of a Roblox account; group ranks, badges and game passes as roles | Through a Roblox game or a code on the Roblox profile | Yes | $5.99/month |
+| **RoVer** | Ownership of a Roblox account | Links their Roblox account once | Yes, the whole bot is free | No paid plan listed |
+| **Collab.Land** | Holding the required tokens (40+ chains, 30+ wallets); balances re-checked every 24 hours | Shows the tokens in a connected wallet | Yes | $17.99/month |
+| **Guild.xyz** | 47 requirement types, including an email domain, wallets and social accounts | Signs in on guild.xyz and connects their accounts there | Yes | $29/month |
+| **Discord's own settings** | A verified email or phone on the Discord account, account and membership age; acceptance of your rules | Nothing extra beyond their Discord account | Built in | — |
+| **EmailVerify** | A 6-digit code sent to an address at a domain you allow | Button in Discord, address in a popup, code from the email | Yes, 25 emails a month per server | €4.99/month |
+
+</div>
+
+<p class="ev-vs-note">From each vendor's own website, pricing page and documentation as of December 2026 (Guild.xyz as of October 2026). Prices are the lowest paid plan for one server, as listed. Trademarks belong to their owners. Something out of date? Write to <a href="mailto:contact@wksolutions.de">contact@wksolutions.de</a> and we'll correct it.</p>
+
+??? info "Sources for the table"
+    - Captcha.bot: [homepage](https://captcha.bot/) and [pricing](https://captcha.bot/premium).
+    - Security Bot: [Discord verification](https://securitybot.gg/discord-verification) (last reviewed 2 December 2026) and [premium](https://securitybot.gg/premium).
+    - Double Counter: [homepage](https://doublecounter.gg/), [pricing](https://doublecounter.gg/pro) and [privacy policy](https://doublecounter.gg/docs/privacy-policy).
+    - Bloxlink: [homepage](https://blox.link/) and [pricing](https://blox.link/pricing).
+    - RoVer: [homepage](https://rover.link/).
+    - Collab.Land: [homepage](https://collab.land/) and [pricing](https://collab.land/pricing).
+    - Guild.xyz: [requirements](https://new.guild.xyz/docs/requirements), [how Guild works](https://new.guild.xyz/docs/how-guild-works) and [plans](https://new.guild.xyz/docs/plans).
+    - Discord: [Verification Levels](https://support.discord.com/hc/en-us/articles/216679607-Verification-Levels) and [Rules Screening FAQ](https://support.discord.com/hc/en-us/articles/1500000466882-Rules-Screening-FAQ).
+    - EmailVerify: [pricing](premium.md) and [commands](commands.md).
+
+### Captcha and anti-raid bots
+
+They answer one question: is a script or a person joining? **Captcha.bot** shows a challenge and can flag suspicious accounts; its free plan uses web verification and one verified role. **Security Bot** scores each join on account age, avatar, past attempts and the server's join rate, and also offers an image captcha, a one-click button and a web check. Use one of these if raids are your problem. Neither tells you anything about who the person is.
+
+### Alt-account detection
+
+**Double Counter** sends new members a verification link and compares their device, browser and connection with earlier verifications, so a banned member returning on a second account is caught. It refuses connections from VPNs, proxies and Tor. Security Bot adds VPN and alt checks on Premium.
+
+### Roblox verification bots
+
+**Bloxlink** and **RoVer** link a member's Discord account to their Roblox account. Bloxlink can turn Roblox group ranks, badges and game passes into Discord roles. RoVer is free for every server. Use one of them if your community is a Roblox group or game.
+
+### Token gating bots
+
+**Collab.Land** checks that a member's connected wallet holds your token and re-checks balances every 24 hours. **Guild.xyz** does the same and combines it with dozens of other requirements, from social accounts to an email domain ([more on Guild below](#guild-xyz)).
+
+### Email verification bots
+
+They prove something none of the others do: that the member receives mail at a domain you chose, such as your university's or your company's. That's the only check here that tells you someone studies or works with you. **EmailVerify** does this inside Discord. Guild.xyz does it on its website. [The full comparison for email verification](#email-verification-compared) is below.
+
+---
+
+## Discord's built-in verification { #built-in }
+
+Before adding any bot, set Discord's own options. They cost nothing. Discord's verification levels set what a member must meet before they can send messages:
+
+- **None:** anyone can chat right away.
+- **Low:** a verified email on their Discord account.
+- **Medium:** that email, verified for more than five minutes.
+- **High:** also a member of your server for more than ten minutes.
+- **Highest:** also a verified phone number on their Discord account.
+
+A verified phone number on the Discord account satisfies every level. **Rules Screening**, available on Community servers, makes new members agree to up to 16 server rules before they can talk, react or send DMs.
+
+All of these check the Discord account, not the person. The email involved is the one on the member's Discord account, which can be any free address, not one at your domain. They cut down drive-by spam, and they don't replace a bot when you need to know who someone is.
+
+## How to add a verification bot to your server { #how-to-add }
+
+The steps are the same for almost every bot:
+
+1. **Decide what you need to know.** Use the [table at the top](#quick-answer) to pick the type of bot.
+2. **Invite the bot** from its website or the Discord App Directory, and approve the permissions it asks for, usually Manage Roles.
+3. **Move the bot's role up.** In Server Settings → Roles, drag the bot's own role above every role it should hand out. Discord doesn't let a bot assign a role ranked above its own.
+4. **Hide your channels from unverified members.** Deny View Channel to @everyone on your member channels, allow it for the verified role, and keep one channel open where newcomers can verify.
+5. **Test it** with a second account or a friend before you announce it.
+
+For EmailVerify, `/setup` can create the Verified and Unverified roles below the bot's own role, so step 3 is done for you, and it posts the verification button. `/testmail` then checks that the email arrives. See the [quick start](setup.md).
+
+---
+
+## Email verification compared { #email-verification-compared }
+
+A Discord invite doesn't know who is using it. A course server ends up with people from other cohorts, a society server with alumni and strangers, a company server with someone's former contractor. A verified Discord email or phone number says nothing about whether someone studies or works with you.
+
+What the admin actually wants is simple to state: let in people with an address at our domain, give them the matching role, keep everyone else out. These are the ways people do that today.
 
 ### Checking members by hand { #by-hand }
 
@@ -66,7 +187,7 @@ What they are not is a gate for your server:
 
 There are other Discord bots that send a code by email, and a number of campus-specific ones a student wrote for one university. The checklist [further down](#if-youve-decided-on-email-verification) applies to all of them, this one included.
 
-## What EmailVerify does differently
+### What EmailVerify does differently
 
 EmailVerify does one job, inside Discord: it checks that a member receives mail at an address you accept, then gives them the roles for that address.
 
@@ -80,7 +201,7 @@ EmailVerify does one job, inside Discord: it checks that a member receives mail 
 <li><strong>Built to be installed by an institution.</strong> Verified addresses are stored as hashes, members can delete their own record, and the source is open under AGPL-3.0 with a Docker image for self-hosting.</li>
 </ul>
 
-## Side by side
+### Side by side
 
 <div class="ev-vs-wrap">
 <table class="ev-vs" role="table">
@@ -142,7 +263,7 @@ EmailVerify does one job, inside Discord: it checks that a member receives mail 
 
 <p class="ev-vs-note">Based on each vendor's public website and documentation as of October 2026. Trademarks and logos belong to their owners. Something out of date? Write to <a href="mailto:contact@wksolutions.de">contact@wksolutions.de</a> and we'll correct it.</p>
 
-??? info "Sources for the table"
+??? info "Sources for this table"
     - Guild.xyz: [email requirement](https://new.guild.xyz/docs/requirements/email), [allowlist requirement](https://new.guild.xyz/docs/requirements/allowlist), [how Guild works](https://new.guild.xyz/docs/how-guild-works), [joining a guild](https://new.guild.xyz/docs/members), [Discord role rewards](https://new.guild.xyz/docs/rewards/discord), [plans](https://new.guild.xyz/docs/plans) and [pricing](https://guild.xyz/pricing).
     - Discord Student Hubs: [Student Hubs FAQ](https://support.discord.com/hc/en-us/articles/4406046651927-Discord-Student-Hubs-FAQ), [Student Hubs guidelines](https://support.discord.com/hc/en-us/articles/4407546283031-Discord-Student-Hubs-Guidelines), and the Student Hub fixes in Discord's patch notes of [8 September 2026](https://discord.com/blog/discord-patch-notes-september-8-2026) and [6 October 2026](https://discord.com/blog/discord-patch-notes-october-6-2026).
     - EmailVerify: [pricing](premium.md), [commands](commands.md) and the [source code](https://github.com/lkaesberg/EmailVerify).
@@ -152,30 +273,6 @@ EmailVerify does one job, inside Discord: it checks that a member receives mail 
 [Quick start guide](setup.md){ .md-button }
 [See pricing](premium.md){ .md-button }
 </div>
-
----
-
-## Every verification method, and what it proves
-
-Beyond email, there are half a dozen ways to gate a Discord server, and they are not substitutes for one another. Most arguments about which bot is "best" are really people solving different problems. Pick by the question you need answered.
-
-<div class="ev-compare" markdown>
-
-| Approach | What it actually proves | Good for | Weak point |
-|---|---|---|---|
-| **Captcha / "click to verify"** | A human, or at least a browser, completed a challenge | Blocking raid scripts and bulk bot joins | Says nothing about *who* the person is |
-| **Alt-account detection** | The account doesn't look like a throwaway | Ban evasion, repeat troublemakers | Heuristic; both false positives and misses |
-| **Discord's built-in levels** | Account age, verified Discord email, or a phone number | Cheap baseline friction, zero setup | Nothing about the person's real-world affiliation |
-| **Phone verification** | Control of a phone number | High-friction anti-abuse | Privacy-hostile; numbers are cheap to rent |
-| **Manual vetting** | Whatever your moderators can judge | Small, high-trust communities | Doesn't scale; inconsistent; slow at intake |
-| **Email domain verification** | Control of a mailbox at a domain **you** choose | Students, employees, customers, ticket holders | Only as meaningful as who controls the domain |
-| **SSO / OAuth** | A live account in your identity provider | Enterprises with Entra ID or Workspace | Heavy setup; needs IT involvement; rare on Discord |
-
-</div>
-
-The row that matters: **captcha and alt-detection answer "is this a real person?", email and SSO answer "is this person one of ours?"** A university server that installs a captcha bot has not restricted itself to students, and never will have.
-
-Many servers want both. They compose fine: run a captcha bot for raid protection *and* email verification for membership.
 
 ---
 
@@ -232,23 +329,29 @@ It does one thing, email-domain and allowlist verification inside Discord, and i
 <li><strong>Ten languages</strong>, contributed by users.</li>
 </ul>
 
-What it deliberately isn't: an anti-raid suite, a moderation bot, a captcha, a token-gating platform or an SSO bridge. If you need those, run something alongside it.
+What it deliberately isn't: an anti-raid suite, a moderation bot, a captcha, a token-gating platform or an SSO bridge. If you need those, run one of the bots above alongside it.
 
 ---
 
 ## Common questions
+
+??? question "What is the best Discord verification bot?"
+    It depends on what you need to know about a member. To stop raid scripts, use a captcha or anti-raid bot such as Captcha.bot or Security Bot. To keep out second accounts, use alt-account detection such as Double Counter. For Roblox groups, use Bloxlink or RoVer, and for token holders use Collab.Land or Guild.xyz. To let in only people with a school or work email address, use an email verification bot such as EmailVerify. Many servers run two of these side by side.
+
+??? question "What is the difference between a captcha bot and an email verification bot on Discord?"
+    A captcha bot proves the member is a human rather than a script. An email verification bot proves the member controls a mailbox at a domain you chose. They answer different questions, and a server that needs to know who someone is gains nothing from a captcha.
+
+??? question "Can I use a captcha bot and an email verification bot together?"
+    Yes. They don't get in each other's way. A common setup is a captcha or anti-raid bot that screens joins, and EmailVerify giving the role that opens your member channels. Make sure each bot's own role sits above the roles it hands out.
+
+??? question "Is Discord's built-in verification level enough?"
+    Discord's verification levels check the joining account itself, for example a verified email on the Discord account, account age, time in the server or a verified phone number. Rules Screening on Community servers makes members accept your rules. None of these say anything about the person's relationship to your organisation, so they slow down spam but cannot limit a server to students or employees.
 
 ??? question "How is EmailVerify different from Guild.xyz?"
     Both can give a Discord role to people with an email address at a domain. With Guild.xyz, members sign in on guild.xyz and connect Discord and their email to a Guild account, and the domain has to match exactly. With EmailVerify, members verify inside Discord with a 6-digit code, and wildcard rules such as `@*.edu` cover every matching domain. Guild.xyz covers much more than email, with 47 requirement types including wallets and tokens, and its free plan includes the email check.
 
 ??? question "Do Discord Student Hubs verify members of my server?"
     No. A Student Hub verifies a school email address to let a student into Discord's hub for that school, where students find classmates and student-run servers. Discord notes that servers listed in a hub may include non-students. To control who gets into your own server and which channels they see, you need a verification bot such as EmailVerify.
-
-??? question "What is the difference between a captcha bot and an email verification bot on Discord?"
-    A captcha bot proves the member is a human rather than a script. An email verification bot proves the member controls a mailbox at a domain you chose. They answer different questions, and a server that needs to know who someone is gains nothing from a captcha.
-
-??? question "Is Discord's built-in verification level enough?"
-    Discord's verification levels apply friction based on account age, a verified email on the Discord account, or a phone number. None of them tell you anything about the person's relationship to your organisation, so they reduce drive-by spam but cannot gate a server to students or employees.
 
 ??? question "What is the best way to verify students on Discord?"
     Email domain verification against your institution's domain. It proves the member receives mail at that domain, and unlike ID or student-card checks it requires no manual review and stores no documents.
@@ -263,6 +366,7 @@ What it deliberately isn't: an anti-raid suite, a moderation bot, a captcha, a t
 
 ## Related
 
+- [Quick start: set up email verification](setup.md)
 - [Universities and schools](use-cases/university.md)
 - [Companies and teams](use-cases/company.md)
 - [Courses, events and hackathons](use-cases/communities.md)

@@ -1,6 +1,6 @@
 ---
-title: Verification Webhooks — Send Every Verification to Zapier, Make or Your Systems
-description: With EmailVerify Pro, every member who verifies on your Discord server is sent to a URL you choose, signed, as it happens. Set-up for Zapier, Make and n8n, the event format, signature checks and retries.
+title: Verification Webhooks for Zapier, Make and Your Systems
+description: With EmailVerify Pro, each verification on your Discord server is sent, signed, to a URL you choose. Setup for Zapier, Make, n8n, payload, signatures, retries.
 ---
 
 # Verification webhooks

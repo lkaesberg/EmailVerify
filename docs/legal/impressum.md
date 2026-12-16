@@ -1,6 +1,6 @@
 ---
 title: Impressum / Legal Notice — EmailVerify Bot
-description: Anbieterkennzeichnung nach § 5 DDG für EmailVerify.
+description: "Anbieterkennzeichnung nach § 5 DDG für EmailVerify: Anbieter WKSolutions GbR, vertretungsberechtigte Gesellschafter, Kontakt und Verantwortliche für den Inhalt."
 ---
 
 # Impressum

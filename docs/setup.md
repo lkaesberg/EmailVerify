@@ -2,7 +2,7 @@
 title: How to Set Up Email Verification on a Discord Server
 description: Set up EmailVerify in about three minutes. Choose a Discord role and approved domains, then test delivery with /testmail.
 video_id: LMWu3Ui2IAk
-video_title: EmailVerify — Email Verification for Discord Servers (Setup in 60 Seconds)
+video_title: "Discord Verification Bot Setup in 60 Seconds: Email Verification with EmailVerify"
 # Full ISO 8601 date-time with offset — Search Console flags a bare date as
 # "missing timezone". Quoted so PyYAML does not turn it into a datetime object,
 # which would render with a space instead of the "T".
@@ -22,7 +22,7 @@ Have your allowed email domains handy. Setup takes about three minutes, includin
 
 <div class="ev-video">
   <img src="/assets/video-thumb.jpg" alt="Video: setting up EmailVerify in a Discord server" width="1280" height="720" loading="lazy">
-  <button class="ev-video-btn" type="button" data-ev-video="LMWu3Ui2IAk" data-ev-title="EmailVerify — Email Verification for Discord Servers (Setup in 60 Seconds)">
+  <button class="ev-video-btn" type="button" data-ev-video="LMWu3Ui2IAk" data-ev-title="Discord Verification Bot Setup in 60 Seconds: Email Verification with EmailVerify">
     <span class="ev-video-play" aria-hidden="true"></span>
     <span class="ev-video-text">
       <span class="ev-video-caption">Watch the 60-second setup walkthrough</span>

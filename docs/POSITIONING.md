@@ -158,6 +158,15 @@ captchas can't), the buyer already searches for it ("discord email verification 
 laurel already says "#1 Email Verification on Discord". Keep the SEO terms that go with it
 ("email verification", "Discord", "@*.edu", "domain").
 
+**Search exception for /compare (decided 2026-12-17).** Search data showed the pond is
+too small to grow from: "discord email verification bot" has about 10 US searches a month
+and we already rank #1, while "discord verification bot", "verification bot discord" and
+"discord verify bot" have about 4,200 combined at keyword difficulty 4-9 (OpenSEO, US, Dec
+2026). The ranking "best of" articles are all written by captcha or anti-raid vendors and
+none mentions email verification. So `/compare/` now targets the broad query as an honest
+buyer's guide that sorts bots by what they prove, and sends the "who is this person?" case
+to email verification. The pitch everywhere else stays in the email-verification category.
+
 ## 7. Relevant trend
 
 None claimed. Nothing verifiable that changes the buying decision right now.
@@ -238,6 +247,25 @@ Legal notes (§6 UWG / Directive 2006/114/EC): every competitor cell is a checka
 from the vendor's own page, no adjectives about competitors, prices only with the "as of"
 note. Re-check the cells before relying on them after 2027-01.
 
+### 9b. Verification-bot table on /compare (as of 2026-12-17)
+
+Read on the vendors' own pages on 2026-12-17. Lowest paid plan for one server, as listed.
+
+| Bot | What it checks | How the member verifies | Free | Paid from | Source |
+|---|---|---|---|---|---|
+| Captcha.bot | Captcha; flags suspicious accounts | Free plan "Web verification only"; "Image verification" on paid | Yes, one verified role | $4.99/month | captcha.bot, captcha.bot/premium |
+| Security Bot | Adaptive (account age, avatar, past attempts, join rate), image captcha, one-click, web check | In Discord, or web check on securitybot.gg | Yes | $4.99/month (VPN, alt checks) | securitybot.gg/discord-verification (reviewed 2026-12-02), /premium |
+| Double Counter | Device, browser, connection; refuses VPNs, proxies, Tor | Link on verify.doublecounter.gg | Yes | $9.99/month | doublecounter.gg, /pro, /docs/privacy-policy |
+| Bloxlink | Roblox account; binds for ranks, badges, game passes | Roblox game or a code on the profile | Yes | $5.99/month | blox.link, blox.link/pricing |
+| RoVer | Roblox account | "link their Roblox account once" | "Completely free" | none listed | rover.link |
+| Collab.Land | Token holdings (40+ chains, 30+ wallets); 24 h balance checks | Connected wallet | Yes | $17.99/month | collab.land, /pricing |
+| Discord levels | Verified email, 5 min, 10 min in server, phone | Discord account | Built in | — | support article 216679607 |
+| Rules Screening | Accept up to 16 rules; Community servers only | In Discord | Built in | — | support article 1500000466882 |
+
+Left out on purpose: **Wick** (its site and docs describe neither its verification nor its
+prices, so there is nothing checkable to cite) and **Arcane** (not checked). Add them only
+with a vendor source. Re-check all rows before relying on them after 2027-03.
+
 ## 10. App Store version
 
 Not applicable: EmailVerify has no App Store listing (no fastlane metadata), so brief §5
@@ -262,10 +290,6 @@ month."
 
 ## Follow-ups (not done in this pass)
 
-- **/compare meta description.** Kept unchanged so this edit merges cleanly with
-  `origin/main` (which retitled the page). After merging, consider: "EmailVerify compared
-  with Guild.xyz, Discord Student Hubs and checking members by hand, plus captcha bots,
-  phone verification and SSO. What each one proves about a Discord member."
 - **Storage claim on the homepage FAQ and use-case pages** ("never written to disk",
   "a database compromise cannot reveal your members' addresses"). The plaintext address
   is stored in `pending_verifications.logEmail` (SQLite) until the code is used or expires

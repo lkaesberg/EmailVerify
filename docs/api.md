@@ -1,6 +1,6 @@
 ---
 title: Allowed-email API — Sync Your Server's Member List
-description: Keep your Discord server's allowed-email list in sync from your own systems with the EmailVerify Pro API. Token auth, bulk upload, removal, rate limits and examples.
+description: "Keep your Discord server's allowed-email list in sync from your own systems with the EmailVerify Pro API: token auth, bulk upload, removal, rate limits."
 ---
 
 # Allowed-email API

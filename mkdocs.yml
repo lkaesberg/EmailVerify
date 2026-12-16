@@ -147,7 +147,7 @@ nav:
   - Get started:
       - 'Quick start': 'setup.md'
       - 'All commands': 'commands.md'
-      - 'Compare alternatives': 'compare.md'
+      - 'Verification bots compared': 'compare.md'
       - 'Allowed-email API': 'api.md'
       - 'Verification webhooks': 'webhooks.md'
   - Use cases:

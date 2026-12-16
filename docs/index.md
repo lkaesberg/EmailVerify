@@ -119,7 +119,7 @@ When a member enters the six-digit code from their inbox, EmailVerify gives them
 
 <div class="ev-video">
   <img src="/assets/video-thumb.jpg" alt="Video: setting up EmailVerify in a Discord server" width="1280" height="720" loading="lazy">
-  <button class="ev-video-btn" type="button" data-ev-video="LMWu3Ui2IAk" data-ev-title="EmailVerify — Email Verification for Discord Servers (Setup in 60 Seconds)">
+  <button class="ev-video-btn" type="button" data-ev-video="LMWu3Ui2IAk" data-ev-title="Discord Verification Bot Setup in 60 Seconds: Email Verification with EmailVerify">
     <span class="ev-video-play" aria-hidden="true"></span>
     <span class="ev-video-text">
       <span class="ev-video-caption">Watch the 60-second setup walkthrough</span>
