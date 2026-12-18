@@ -1,6 +1,6 @@
 ---
-title: EmailVerify Bot — Email Verification for Discord
-description: Give Discord roles by email domain or use a guest list. Members enter a six-digit code in Discord. Each server gets 25 free verification emails a month.
+title: Discord Verification Bot by Email · EmailVerify Bot
+description: The Discord verification bot that checks school and work email addresses. Members enter a 6-digit code and get roles by domain. 25 free emails a month.
 faq:
   - q: How does email verification on Discord work?
     a: The member clicks a button in your server, types their email address into a popup, and receives a 6-digit code. Entering that code back in Discord proves they control the mailbox, and the bot assigns the role you configured. There is no account to create on another website and no extra login screen.
@@ -22,8 +22,8 @@ faq:
 
 </div>
 
-**Give members a Discord role based on their email address.**
-Say you want students and staff in separate channels. Pick a role for `@students.uni.edu` and another for `@staff.uni.edu`.
+**The Discord verification bot that checks email addresses.**
+Members get a role once they prove they receive mail at a domain you allow. Say you want students and staff in separate channels. Pick a role for `@students.uni.edu` and another for `@staff.uni.edu`.
 When a member enters the six-digit code from their inbox, EmailVerify gives them the matching role.
 { .hero-lead }
 
@@ -232,7 +232,7 @@ Prefer to read? The [quick start guide](setup.md) covers the same three steps.
 
 ---
 
-## How setup works
+## Set up Discord email verification in three steps
 
 <div class="ev-steps" markdown>
 
@@ -315,6 +315,46 @@ With EmailVerify you can upload a class list or set a domain rule. Use a wildcar
 <p class="ev-vs-note">Based on each vendor's public website and documentation as of October 2026. Trademarks and logos belong to their owners. Something out of date? Write to <a href="mailto:contact@wksolutions.de">contact@wksolutions.de</a> and we'll correct it.</p>
 
 [Full comparison →](compare.md){ .md-button }
+
+---
+
+## Guides
+
+<div class="grid cards" markdown>
+
+- :material-shield-check:{ .lg .middle } __How to set up verification on Discord__
+
+    ---
+
+    Discord's verification levels and Rules Screening, a verify channel, an unverified role and a bot, step by step.
+
+    [:octicons-arrow-right-24: Read the guide](guides/discord-verification.md)
+
+- :material-format-list-numbered:{ .lg .middle } __The best Discord verification bots__
+
+    ---
+
+    Captcha, anti-raid, alt detection, Roblox, token and email verification bots, compared by what they check and what they cost.
+
+    [:octicons-arrow-right-24: Compare 11 bots](compare.md)
+
+- :material-school:{ .lg .middle } __Verify students with their school email__
+
+    ---
+
+    Let in only students and staff, with separate roles for each, using `@*.edu` or your institution's own domain.
+
+    [:octicons-arrow-right-24: University guide](use-cases/university.md)
+
+- :material-office-building:{ .lg .middle } __Restrict a server to your company's domain__
+
+    ---
+
+    Keep an internal or partner server to people with a working company mailbox, with a log of who verified.
+
+    [:octicons-arrow-right-24: Company guide](use-cases/company.md)
+
+</div>
 
 ---
 

@@ -1,7 +1,9 @@
 ---
-title: Discord Email Verification for Universities and Schools
-description: Give students and staff different Discord roles using your university’s email domains. Includes examples for schools outside the US.
+title: How to Verify Students on Discord With Their School Email
+description: Keep a class, society or university Discord server to students and staff. Verify their school email, from @*.edu to any campus domain, with separate roles.
 faq:
+  - q: How do I verify students on Discord?
+    a: Add an email verification bot such as EmailVerify, allow your school's email domain (for example @students.youruni.edu, or @*.edu for any US college), and hide your channels from everyone without the Verified role. Students click a button, enter their school email and type back the 6-digit code they receive, and the bot gives them the role.
   - q: How do I make sure only students can join my university Discord server?
     a: Add an email verification bot and set the allowed domain to your institution's domain, for example @*.edu or @students.uni-example.de. Members must prove they receive mail at that domain before the bot grants them a role, and you deny channel access to anyone without it.
   - q: Can students and staff get different roles automatically?
@@ -12,9 +14,19 @@ faq:
     a: EmailVerify's database keeps addresses only as hashes (MD5 of the lowercased address), never in plain text; the address itself is only used to send the verification code. A hash can still be matched against an address someone already knows or guesses, such as a student number at your domain. If you set a log channel, each verification is posted there with the address. Members can delete their own record with /data delete-user and admins can wipe an entire server with /data delete-server.
 ---
 
-# Discord verification for universities and schools
+# How to verify students on Discord with their school email
 
-If students and staff have different email domains, you can give each group its own Discord channels. Ask members to verify with their campus email before they see course material.
+A Discord invite link doesn't know who is using it. To keep a class, society or university server to your own students, ask members to verify with their school email before they see anything. If students and staff have different email domains, each group can get its own role and channels.
+
+## Student email verification in five steps { #steps }
+
+1. **[Add EmailVerify](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands)** to your server.
+2. **Run `/setup`.** Let it create a Verified role, and enter your school's email domain, for example `@students.youruni.edu`, or `@*.edu` to accept any US college address.
+3. **Hide your channels from `@everyone`** and open them to the Verified role, so unverified people only see the verification channel. The [verification guide](../guides/discord-verification.md#lock-channels) shows how.
+4. **Optional: split students from staff** with `/domainrole add domain:@staff.youruni.edu role:@Staff`.
+5. **Run `/testmail` with a school address.** University spam filters are strict, so check the code arrives before you share the invite.
+
+Students then click the button, enter their school email, and type back the 6-digit code from their inbox. Nobody checks student cards by hand. Each server gets 25 verification emails a month for free; the section on [semester spikes](#semester-spikes) covers intake weeks.
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
@@ -124,6 +136,14 @@ Full details in the [privacy policy](../legal/datenschutz.md).
 
 ---
 
+## Isn't this what Discord Student Hubs do? { #student-hubs }
+
+Not quite. A **Discord Student Hub** verifies a student's school email to let them into Discord's hub for their school, where they find classmates and student-run servers. It doesn't decide who gets into *your* server or which channels they see there: Discord says servers listed in a hub may include non-students. Hubs also exist only for schools Discord has opened one for.
+
+Use a hub to be found by students; use email verification in your own server to keep it to them. More detail in the [comparison with Student Hubs and Guild.xyz](../compare.md#discord-student-hubs).
+
+---
+
 ## What this does and doesn't prove
 
 Worth being precise about, because it changes how you should use it.
@@ -137,7 +157,8 @@ Worth being precise about, because it changes how you should use it.
 ## Related
 
 - [Quick start guide](../setup.md) — three steps, with a 60-second video
-- [How EmailVerify compares to other verification bots](../compare.md)
+- [How to set up verification on Discord](../guides/discord-verification.md) — channels, roles and Discord's own settings
+- [The best Discord verification bots, compared](../compare.md)
 - [Companies and teams](company.md) — the same thing for a corporate domain
 - [Courses, events and hackathons](communities.md) — fixed allowlists instead of domains
 

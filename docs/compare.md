@@ -1,6 +1,6 @@
 ---
-title: "Best Discord Verification Bots (2026): What Each One Proves"
-description: Captcha, alt detection, Roblox, tokens or email. Discord verification bots check different things. See what each proves, how members verify and what it costs.
+title: "11 Best Discord Verification Bots (2026): Which to Pick"
+description: "Captcha, anti-raid, alt detection, Roblox, token or email: 11 Discord verification bots compared on what they check, how members verify and the price."
 faq:
   - q: What is the best Discord verification bot?
     a: It depends on what you need to know about a member. To stop raid scripts, use a captcha or anti-raid bot such as Captcha.bot or Security Bot. To keep out second accounts, use alt-account detection such as Double Counter. For Roblox groups, use Bloxlink or RoVer, and for token holders use Collab.Land or Guild.xyz. To let in only people with a school or work email address, use an email verification bot such as EmailVerify. Many servers run two of these side by side.
@@ -18,7 +18,9 @@ faq:
     a: Email domain verification against your institution's domain. It proves the member receives mail at that domain, and unlike ID or student-card checks it requires no manual review and stores no documents.
 ---
 
-# Discord verification bots, compared by what they prove
+# The best Discord verification bots in 2026, compared by what they prove
+
+<p class="ev-vs-note">Updated 18 December 2026 · 11 bots and Discord's own settings</p>
 
 There is no single best Discord verification bot, because they check different things. A captcha bot proves a member is a human. An alt detector checks that the account isn't someone's second one. A Roblox or token bot proves they own a game account or a wallet. An email verification bot proves they receive mail at a domain you chose.
 
@@ -33,12 +35,13 @@ So start with what you need to know about a member before they get a role. The t
 
 | You need to… | Use | For example |
 |---|---|---|
-| Stop raid scripts and mass bot joins | A captcha or anti-raid bot | [Captcha.bot](#captcha-and-anti-raid-bots), [Security Bot](#captcha-and-anti-raid-bots) |
+| Stop raid scripts and mass bot joins | A captcha or anti-raid bot | [Captcha.bot, Security Bot, Verifier, AuthGG](#captcha-and-anti-raid-bots) |
 | Keep out second accounts of people you banned | Alt-account detection | [Double Counter](#alt-account-detection), Security Bot (Premium) |
 | Let in only people from your university, company or course | Email verification | [EmailVerify](#email-verification-bots), [Guild.xyz](#guild-xyz) |
 | Let in only members of your Roblox group | Roblox verification | [Bloxlink, RoVer](#roblox-verification-bots) |
 | Let in only holders of your token or NFT | Token gating | [Collab.Land, Guild.xyz](#token-gating-bots) |
 | Slow down spam without adding a bot | Discord's own settings | [Verification levels and Rules Screening](#built-in) |
+| Set up verification from scratch | A step-by-step guide | [How to set up verification on Discord](guides/discord-verification.md) |
 
 </div>
 
@@ -93,6 +96,7 @@ The line that matters: **captcha and alt detection answer "is this a real, new p
     - Double Counter: [homepage](https://doublecounter.gg/), [pricing](https://doublecounter.gg/pro) and [privacy policy](https://doublecounter.gg/docs/privacy-policy).
     - Bloxlink: [homepage](https://blox.link/) and [pricing](https://blox.link/pricing).
     - RoVer: [homepage](https://rover.link/).
+    - Verifier, AuthGG and Appy: their homepages, [verifierbot.xyz](https://verifierbot.xyz/), [authgg.us](https://authgg.us/) and [appy.bot](https://appy.bot/), as of 18 December 2026.
     - Collab.Land: [homepage](https://collab.land/) and [pricing](https://collab.land/pricing).
     - Guild.xyz: [requirements](https://new.guild.xyz/docs/requirements), [how Guild works](https://new.guild.xyz/docs/how-guild-works) and [plans](https://new.guild.xyz/docs/plans).
     - Discord: [Verification Levels](https://support.discord.com/hc/en-us/articles/216679607-Verification-Levels) and [Rules Screening FAQ](https://support.discord.com/hc/en-us/articles/1500000466882-Rules-Screening-FAQ).
@@ -101,6 +105,20 @@ The line that matters: **captcha and alt detection answer "is this a real, new p
 ### Captcha and anti-raid bots
 
 They answer one question: is a script or a person joining? **Captcha.bot** shows a challenge and can flag suspicious accounts; its free plan uses web verification and one verified role. **Security Bot** scores each join on account age, avatar, past attempts and the server's join rate, and also offers an image captcha, a one-click button and a web check. Use one of these if raids are your problem. Neither tells you anything about who the person is.
+
+Three more bots in this group that show up when you search for a verification bot, from their own websites as of December 2026:
+
+<div class="ev-compare" markdown>
+
+| Bot | How the member verifies | Also does |
+|---|---|---|
+| **Verifier** ([verifierbot.xyz](https://verifierbot.xyz/)) | A captcha in Discord or on the web, a passphrase, or a single click | Holds accounts younger than an age you set, raid lockdown, anti-nuke, bans shared across linked servers |
+| **AuthGG** ([authgg.us](https://authgg.us/)) | Image captcha, emoji pick, math question, hidden word, one click, or a web check that can refuse proxies and VPNs | Phishing-link alerts, scanning images for scams, removing joining bots |
+| **Appy** ([appy.bot](https://appy.bot/)) | A captcha | Mainly an application, forms and ticket bot, with giveaways and auto roles |
+
+</div>
+
+All three answer the same question as Captcha.bot and Security Bot: is this a human, and does the account look safe? None of them checks a member's email address.
 
 ### Alt-account detection
 
@@ -126,13 +144,15 @@ Before adding any bot, set Discord's own options. They cost nothing. Discord's v
 
 - **None:** anyone can chat right away.
 - **Low:** a verified email on their Discord account.
-- **Medium:** that email, verified for more than five minutes.
+- **Medium:** that email, and a Discord account older than five minutes.
 - **High:** also a member of your server for more than ten minutes.
 - **Highest:** also a verified phone number on their Discord account.
 
 A verified phone number on the Discord account satisfies every level. **Rules Screening**, available on Community servers, makes new members agree to up to 16 server rules before they can talk, react or send DMs.
 
 All of these check the Discord account, not the person. The email involved is the one on the member's Discord account, which can be any free address, not one at your domain. They cut down drive-by spam, and they don't replace a bot when you need to know who someone is.
+
+The [step-by-step guide to Discord verification](guides/discord-verification.md) shows where to find these settings and how to build a verification channel around them.
 
 ## How to add a verification bot to your server { #how-to-add }
 
@@ -144,7 +164,7 @@ The steps are the same for almost every bot:
 4. **Hide your channels from unverified members.** Deny View Channel to @everyone on your member channels, allow it for the verified role, and keep one channel open where newcomers can verify.
 5. **Test it** with a second account or a friend before you announce it.
 
-For EmailVerify, `/setup` can create the Verified and Unverified roles below the bot's own role, so step 3 is done for you, and it posts the verification button. `/testmail` then checks that the email arrives. See the [quick start](setup.md).
+For EmailVerify, `/setup` can create the Verified and Unverified roles below the bot's own role, so step 3 is done for you, and it posts the verification button. `/testmail` then checks that the email arrives. See the [quick start](setup.md), or the [full guide to setting up Discord verification](guides/discord-verification.md) for the channel and permission side.
 
 ---
 
@@ -366,8 +386,9 @@ What it deliberately isn't: an anti-raid suite, a moderation bot, a captcha, a t
 
 ## Related
 
+- [How to set up verification on Discord, step by step](guides/discord-verification.md)
 - [Quick start: set up email verification](setup.md)
-- [Universities and schools](use-cases/university.md)
-- [Companies and teams](use-cases/company.md)
+- [Verify students with their school email](use-cases/university.md)
+- [Restrict a server to your company's email domain](use-cases/company.md)
 - [Courses, events and hackathons](use-cases/communities.md)
 - [All commands](commands.md)

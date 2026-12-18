@@ -146,14 +146,15 @@ nav:
   - Home: 'index.md'
   - Get started:
       - 'Quick start': 'setup.md'
+      - 'Set up Discord verification': 'guides/discord-verification.md'
       - 'All commands': 'commands.md'
       - 'Verification bots compared': 'compare.md'
       - 'Allowed-email API': 'api.md'
       - 'Verification webhooks': 'webhooks.md'
   - Use cases:
       - 'Use cases': 'use-cases/index.md'
-      - 'Universities & schools': 'use-cases/university.md'
-      - 'Companies & teams': 'use-cases/company.md'
+      - 'Verify students by school email': 'use-cases/university.md'
+      - 'Restrict to a company domain': 'use-cases/company.md'
       - 'Courses, events & hackathons': 'use-cases/communities.md'
   - Premium: 'premium.md'
   - Project:
