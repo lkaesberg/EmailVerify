@@ -533,7 +533,13 @@
   justify-content: center;
 }
 
-.ev-step strong {
+/* Only the step's title (the bold run that opens it) gets its own line; bold words in the
+   sentence below stay inline. The paragraph's own margins would push the text below the number. */
+.ev-step > p {
+  margin: 0;
+}
+
+.ev-step > p > strong:first-child {
   display: block;
   margin-bottom: .15rem;
 }
