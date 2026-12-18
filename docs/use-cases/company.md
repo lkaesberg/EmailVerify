@@ -1,6 +1,6 @@
 ---
-title: Discord Email Verification for Companies and Teams
-description: Set up Discord roles for staff and partners using their work email domains. See how to check the verification log when someone leaves.
+title: Restrict a Discord Server to Your Company Email Domain
+description: Let only people with a working company email into your Discord server, give partners their own role, and keep a log of who verified and when.
 faq:
   - q: How do I restrict a Discord server to company employees?
     a: Add an email verification bot and set your company domain as the only allowed domain. New members must receive a code at an address on that domain before the bot grants them a role, and channels stay closed to anyone who has not verified.
@@ -10,9 +10,19 @@ faq:
     a: Not automatically. Verification proves mailbox control at the moment it happens, so offboarding still has to remove the member or their role. Exporting the verification log to CSV lets you reconcile Discord roles against your current staff list.
 ---
 
-# Discord verification for companies and teams
+# How to restrict a Discord server to your company's email domain
 
-A contractor needs the project channels. A new hire also needs the staff channels. Set a Discord role for each company’s email domain and let people verify with their work inbox.
+A Discord invite gets forwarded, and a former contractor still has the link. To keep an internal or partner server to the right people, let members in only after they verify a work email address at your domain. A contractor can get the project channels and a new hire the staff channels, each through the role for their company's domain.
+
+## Company email verification in five steps { #steps }
+
+1. **[Add EmailVerify](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands)** to your server.
+2. **Run `/setup`.** Let it create a Verified role and enter your company domain, for example `@yourcompany.com`. Add `@*.yourcompany.com` for subdomains.
+3. **Hide your channels from `@everyone`** and open them to the Verified role. The [verification guide](../guides/discord-verification.md#lock-channels) shows how.
+4. **Optional: give partners their own role** with `/domainrole add domain:@partner.com role:@Partner`.
+5. **Run `/testmail` with your work address** to see whether the code reaches the inbox or a quarantine.
+
+Colleagues then click the button, enter their work email and type back the 6-digit code. With a log channel set, every verification is recorded, so you can check later who joined and when.
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
@@ -127,7 +137,8 @@ Being clear about the limits, because access control oversold is worse than acce
 ## Related
 
 - [Quick start guide](../setup.md) — three steps, with a 60-second video
-- [How EmailVerify compares to other verification bots](../compare.md)
+- [How to set up verification on Discord](../guides/discord-verification.md) — channels, roles and Discord's own settings
+- [The best Discord verification bots, compared](../compare.md)
 - [Universities and schools](university.md) — the same approach for `.edu` domains
 - [Courses, events and hackathons](communities.md) — allowlists for people with no domain in common
 

@@ -105,6 +105,8 @@ A role on its own doesn't hide anything. Verification only keeps people out once
 
 Channels inside a category follow it unless they have their own overrides, so a handful of categories usually covers the whole server. This works for members who joined before you set it up, too.
 
+The [guide to setting up verification on Discord](guides/discord-verification.md) adds Discord's own verification levels, Rules Screening and a checklist for testing.
+
 Two options make it stricter, and they combine:
 
 - **An Unverified role** — `/setup` can create one and give it to every new member (or use `/role unverified` with `/settings auto-unverified enable`). Deny that role **View Channel** where you want it kept out. It only reaches members who join after you turn it on.
