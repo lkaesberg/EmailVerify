@@ -181,6 +181,15 @@
   color: var(--ev-text);
 }
 
+/* "Running since October 2021" track-record line under the free line. */
+.md-typeset .ev-hero-track {
+  margin-top: .2rem;
+}
+
+.md-typeset .ev-hero-track .twemoji {
+  color: var(--ev-green);
+}
+
 /* Optional wash behind the top of a landing page. */
 .ev-hero {
   margin: -1rem -1rem 0;
@@ -321,6 +330,12 @@
   margin: 1.4rem 0;
   padding: 0;
   list-style: none;
+}
+
+/* Four tiles: always two by two. The content column is too narrow for four
+   six-digit numbers in a row, and auto-fit would leave a 3 + 1 layout. */
+.ev-figures--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ev-figure {
