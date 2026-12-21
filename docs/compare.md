@@ -339,7 +339,7 @@ Every hosted bot pays for email somehow. Find out what the cap is and what excee
 
 ## Where EmailVerify sits
 
-It does one thing, email-domain and allowlist verification inside Discord, and it has done it since 2021.
+It does one thing, email-domain and allowlist verification inside Discord, and it has done it since October 2021: more than five years and over 245,000 verified members on 2,600+ servers ([live numbers](statistics.md)).
 
 <ul class="ev-checks">
 <li><strong>Domain rules with wildcards</strong>, per-domain role mapping, and CSV allowlists for members with no shared domain.</li>

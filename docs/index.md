@@ -1,11 +1,13 @@
 ---
 title: Discord Verification Bot by Email · EmailVerify Bot
-description: The Discord verification bot that checks school and work email addresses. Members enter a 6-digit code and get roles by domain. 25 free emails a month.
+description: The Discord verification bot that checks school and work email addresses, running since 2021. Members enter a 6-digit code and get roles by domain. 25 free emails a month.
 faq:
   - q: How does email verification on Discord work?
     a: The member clicks a button in your server, types their email address into a popup, and receives a 6-digit code. Entering that code back in Discord proves they control the mailbox, and the bot assigns the role you configured. There is no account to create on another website and no extra login screen.
   - q: Is EmailVerify free?
     a: Yes. Every server gets 25 verification emails per month at no cost, with every configuration feature included. About 95% of servers never exceed that. Busier servers can buy credit packs or a subscription through Discord.
+  - q: How long has EmailVerify been running?
+    a: Since October 2021. In more than five years it has verified over 245,000 members on more than 2,600 Discord servers, and the developer who wrote it still runs and maintains it. Live totals are on the statistics page and current service health on the status page.
   - q: Can I limit access to my university’s email domain?
     a: Use your own domain, such as @students.uni-example.de. A wildcard like @*.edu accepts every matching institution. You can also map different domains to different roles, so staff and students get separate roles automatically.
   - q: Does the bot store email addresses?
@@ -29,6 +31,9 @@ When a member enters the six-digit code from their inbox, EmailVerify gives them
 
 :material-check-circle: **Free for 25 verification emails a month** per server. No sign-up, no payment details.
 { .ev-hero-free }
+
+:material-shield-check: **Running since October 2021.** More than five years, 245,000+ members verified on 2,600+ servers.
+{ .ev-hero-free .ev-hero-track }
 
 <div class="ev-cta" markdown>
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
@@ -132,27 +137,34 @@ Prefer to read? The [quick start guide](setup.md) covers the same three steps.
 
 ---
 
-## EmailVerify usage right now
+## Running since October 2021
 
-<div class="ev-figures">
+EmailVerify has been verifying Discord members for more than five years. These numbers come live from the bot:
+
+<div class="ev-figures ev-figures--four">
   <div class="ev-figure">
-    <span class="ev-figure-value" id="serverCount">…</span>
+    <span class="ev-figure-value">5+ years</span>
+    <span class="ev-figure-label">In service</span>
+    <span class="ev-figure-sub">since October 2021</span>
+  </div>
+  <div class="ev-figure">
+    <span class="ev-figure-value" id="serverCount">2,600+</span>
     <span class="ev-figure-label">Discord servers</span>
     <span class="ev-figure-sub">running the bot right now</span>
   </div>
   <div class="ev-figure">
-    <span class="ev-figure-value" id="verifiedAll">…</span>
+    <span class="ev-figure-value" id="verifiedAll">245,000+</span>
     <span class="ev-figure-label">Members verified</span>
     <span class="ev-figure-sub"><span id="verifiedToday">…</span> today</span>
   </div>
   <div class="ev-figure">
-    <span class="ev-figure-value" id="emailsAll">…</span>
+    <span class="ev-figure-value" id="emailsAll">285,000+</span>
     <span class="ev-figure-label">Emails delivered</span>
     <span class="ev-figure-sub"><span id="emailsToday">…</span> today</span>
   </div>
 </div>
 
-[Detailed statistics →](statistics.md)
+[Detailed statistics →](statistics.md) · [Live service status →](status.md)
 
 ---
 
@@ -371,7 +383,7 @@ The bot warns you at 80% and 95% of your allowance. If you run out, sending paus
 
 ## Who runs EmailVerify?
 
-One developer has run EmailVerify since 2021. You can read the code on GitHub or host it yourself under AGPL-3.0. The free plan uses the developer’s mail server. Paid plans use Zoho ZeptoMail’s EU servers.
+One developer has built and run EmailVerify since October 2021, more than five years without handing it off or shutting it down. You can read the code on GitHub or host it yourself under AGPL-3.0. The free plan uses the developer’s mail server. Paid plans use Zoho ZeptoMail’s EU servers.
 
 <div class="grid" markdown>
 
