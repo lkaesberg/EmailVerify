@@ -6,6 +6,7 @@ repo_url: https://github.com/lkaesberg/EmailVerify
 copyright: >
   © WKSolutions GbR — EmailVerify is free software under
   <a href="https://github.com/lkaesberg/EmailVerify/blob/main/LICENSE">AGPL-3.0-or-later</a>.
+  · Our other Discord bot: <a href="https://dejavue.app">Dejavue</a>, which finds the thread where a question was already answered
   · <button type="button" class="ev-consent-open" data-ev-consent-open>Privacy settings</button>
 theme:
   name: material
