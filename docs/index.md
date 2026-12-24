@@ -124,11 +124,11 @@ When a member enters the six-digit code from their inbox, EmailVerify gives them
 
 <div class="ev-video">
   <img src="/assets/video-thumb.jpg" alt="Video: setting up EmailVerify in a Discord server" width="1280" height="720" loading="lazy">
-  <button class="ev-video-btn" type="button" data-ev-video="LMWu3Ui2IAk" data-ev-title="Discord Verification Bot Setup in 60 Seconds: Email Verification with EmailVerify">
+  <button class="ev-video-btn" type="button" data-ev-video="/assets/setup-video.mp4" data-ev-captions="/assets/setup-video.en.vtt" data-ev-title="Discord Verification Bot Setup in 60 Seconds: Email Verification with EmailVerify">
     <span class="ev-video-play" aria-hidden="true"></span>
     <span class="ev-video-text">
-      <span class="ev-video-caption">Watch the 60-second setup walkthrough</span>
-      <span class="ev-video-note">Click to play · loads from YouTube</span>
+      <span class="ev-video-caption">Watch the setup walkthrough</span>
+      <span class="ev-video-note">Click to play · 1:46</span>
     </span>
   </button>
 </div>

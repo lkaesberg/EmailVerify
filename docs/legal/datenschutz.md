@@ -160,19 +160,10 @@ Die auf der Startseite und den Statistikseiten angezeigten Zahlen werden von
 Helsinki, Finnland/EU) geladen. Es werden
 dabei nur aggregierte Zählwerte übertragen, keine personenbezogenen Daten.
 
-**Video-Einbindung (YouTube).** Auf der Startseite und der Quick-Start-Seite ist
-ein Erklärvideo eingebunden. Das Vorschaubild liegt **auf diesem Server**, und es
-wird **erst dann** eine Verbindung zu YouTube aufgebaut, wenn Sie aktiv auf den
-Play-Button klicken (sogenannte Zwei-Klick-Lösung). Vor dem Klick werden **keine
-Daten an Google übertragen und keine Cookies gesetzt**.
-
-Klicken Sie auf Play, wird der Player über `youtube-nocookie.com` (erweiterter
-Datenschutzmodus) von der **Google Ireland Limited** geladen. Dabei werden Ihre
-IP-Adresse und Informationen zum abgerufenen Video an Google übertragen, ggf.
-mit Übermittlung in die USA. Rechtsgrundlage ist Ihre durch den Klick erteilte
-Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit durch Verlassen der
-Seite widerrufen können. Einzelheiten in der
-[Google-Datenschutzerklärung](https://policies.google.com/privacy).
+**Erklärvideo.** Das Video auf der Startseite und der Quick-Start-Seite liegt
+**auf diesem Server** und wird erst geladen, wenn Sie auf den Play-Button
+klicken. Es wird dafür keine Verbindung zu YouTube oder einem anderen
+Videodienst aufgebaut, und es werden keine Cookies gesetzt.
 
 ## 5. Speicherdauer
 
@@ -305,12 +296,9 @@ every page. Your choice itself is kept in your browser's local storage
 (`ev-analytics-consent`) so the banner doesn't reappear on every page, which is
 strictly necessary to honour it (§ 25(2) no. 2 TDDDG).
 
-**Embedded video:** the explainer video on the home and quick-start pages uses a
-click-to-load placeholder. The poster image is served from this site, and **no
-request reaches Google and no cookie is set until you click play**. Clicking
-loads the player from `youtube-nocookie.com` (Google Ireland Limited) and
-transmits your IP address and the video requested; the legal basis is the
-consent you give by clicking (GDPR Art. 6(1)(a)).
+**Video:** the explainer video on the home and quick-start pages is served from
+this site and loads only when you click play. No request goes to YouTube or any
+other video service, and no cookie is set.
 
 **Retention:** until you or the server admin delete the data, or until the bot
 leaves the server.

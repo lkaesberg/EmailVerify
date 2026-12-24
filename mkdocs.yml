@@ -108,9 +108,6 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/lkaesberg/EmailVerify
       name: GitHub repository
-    - icon: fontawesome/brands/youtube
-      link: https://www.youtube.com/watch?v=LMWu3Ui2IAk
-      name: Setup video
   # Social-preview banner, consumed by overrides/main.html for the Open Graph /
   # Twitter / Discord embed. This MUST be an absolute URL — link scrapers do not
   # resolve relative paths. A page can override it with `image:` in front matter.
