@@ -166,17 +166,17 @@
   </script>
   {%- endif %}
 
-  {%- if page and page.meta and page.meta.video_id %}
+  {%- if page and page.meta and page.meta.video_file %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "VideoObject",
     "name": {{ page.meta.video_title | tojson }},
     "description": {{ page_description | tojson }},
-    "thumbnailUrl": "https://i.ytimg.com/vi/{{ page.meta.video_id }}/maxresdefault.jpg",
+    "thumbnailUrl": "{{ config.site_url }}{{ page.meta.video_thumb }}",
     "uploadDate": "{{ page.meta.video_date }}",
-    "embedUrl": "https://www.youtube-nocookie.com/embed/{{ page.meta.video_id }}",
-    "contentUrl": "https://www.youtube.com/watch?v={{ page.meta.video_id }}"
+    "duration": "{{ page.meta.video_duration }}",
+    "contentUrl": "{{ config.site_url }}{{ page.meta.video_file }}"
   }
   </script>
   {%- endif %}

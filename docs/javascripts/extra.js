@@ -9,37 +9,47 @@
   'use strict';
 
   /* ------------------------------------------------------------------
-   * Click-to-load YouTube facade.
+   * Click-to-load video.
    *
-   * Nothing is requested from Google until the visitor clicks: the poster
-   * frame is served from this site and the iframe is created on demand,
-   * against youtube-nocookie.com. Keeps the embed off the cookie-consent
-   * critical path and off the initial page weight.
+   * The video is a file on this site, so playing it contacts nobody else. It
+   * is several megabytes, so the player is only created on click and the
+   * page itself loads just the poster frame.
    * ------------------------------------------------------------------ */
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-ev-video]');
     if (!button) return;
     // The second click of a double-click is not a choice to play: when the
     // first one closes the consent banner above the video, the second lands
-    // here. Only a single click (or Enter/Space, detail 0) loads YouTube.
+    // here. Only a single click (or Enter/Space, detail 0) starts the video.
     if (event.detail > 1) return;
-
-    var id = button.getAttribute('data-ev-video');
-    if (!id || !/^[\w-]{6,20}$/.test(id)) return;
 
     var container = button.closest('.ev-video');
     if (!container) return;
 
-    var frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + id +
-      '?autoplay=1&rel=0&modestbranding=1';
-    frame.title = button.getAttribute('data-ev-title') || 'Video';
-    frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.allowFullscreen = true;
+    var poster = container.querySelector('img');
+    var video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.title = button.getAttribute('data-ev-title') || 'Video';
+    if (poster) video.poster = poster.src;
+
+    var captions = button.getAttribute('data-ev-captions');
+    if (captions) {
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.srclang = 'en';
+      track.label = 'English';
+      track.src = captions;
+      video.appendChild(track);
+    }
+    video.src = button.getAttribute('data-ev-video');
 
     container.innerHTML = '';
-    container.appendChild(frame);
+    container.appendChild(video);
+    video.focus();
+    // A browser that refuses to start it leaves the controls to the visitor.
+    var started = video.play();
+    if (started) started.catch(function () {});
   });
 
   /* ------------------------------------------------------------------

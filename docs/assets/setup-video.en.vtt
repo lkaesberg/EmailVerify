@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00.000 --> 00:03.120
+This is EmailVerify, a Discord
+
+00:03.120 --> 00:04.720
+bot that checks who's actually
+
+00:04.720 --> 00:06.120
+joining your server.
+
+00:06.361 --> 00:08.401
+Running a community means open
+
+00:08.401 --> 00:11.361
+doors. Anyone can walk in. Spam
+
+00:11.361 --> 00:15.001
+accounts, trolls, total strangers.
+
+00:15.001 --> 00:17.800
+Who's a real student, employee or
+
+00:17.800 --> 00:18.800
+member?
+
+00:18.800 --> 00:20.441
+There's no way to tell.
+
+00:22.297 --> 00:24.936
+What if the door checked for you?
+
+00:24.936 --> 00:27.296
+EmailVerify only lets in people
+
+00:27.296 --> 00:29.017
+who prove they own the right
+
+00:29.017 --> 00:30.177
+email address.
+
+00:31.252 --> 00:35.571
+A new member clicks verify.
+
+00:35.571 --> 00:38.611
+Types in their email.
+
+00:38.611 --> 00:40.452
+If the domain's on your list, a
+
+00:40.452 --> 00:42.252
+six-digit code lands in their
+
+00:42.252 --> 00:44.612
+inbox.
+
+00:44.612 --> 00:47.412
+They type it back.
+
+00:47.412 --> 00:49.892
+And that's it. Verified, role
+
+00:49.892 --> 00:52.771
+assigned. About 30 seconds, no
+
+00:52.771 --> 00:54.012
+external accounts.
+
+00:54.179 --> 00:56.419
+You decide who gets in, your
+
+00:56.419 --> 00:59.458
+company domain or any .edu
+
+00:59.458 --> 01:01.139
+with a wildcard. Hand out
+
+01:01.139 --> 01:03.179
+different roles per domain and
+
+01:03.179 --> 01:05.459
+throwaway addresses blocked.
+
+01:06.072 --> 01:08.552
+Your members' emails are stored
+
+01:08.552 --> 01:10.831
+only as hashes. Even the bot
+
+01:10.831 --> 01:12.431
+can't read them back. And the
+
+01:12.431 --> 01:14.832
+whole bot is open source. Audit
+
+01:14.832 --> 01:16.711
+it, fork it, or run your own
+
+01:16.711 --> 01:17.472
+copy.
+
+01:18.062 --> 01:21.941
+Setup is one command, /setup.
+
+01:21.941 --> 01:23.782
+Pick your verified role, add your
+
+01:23.782 --> 01:26.302
+domains, choose a channel, the bot
+
+01:26.302 --> 01:28.781
+posts the verify button for you.
+
+01:28.781 --> 01:30.742
+Send a test mail and you're live.
+
+01:32.304 --> 01:34.544
+Prefer running it yourself. One
+
+01:34.544 --> 01:37.064
+config file, one docker command,
+
+01:37.064 --> 01:38.264
+the bot's yours.
+
+01:40.311 --> 01:42.431
+EmailVerify. Know who's in your
+
+01:42.431 --> 01:44.791
+server. Link in the description.

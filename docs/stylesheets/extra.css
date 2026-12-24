@@ -375,12 +375,10 @@
 }
 
 /* --------------------------------------------------------------------------
-   7. Video — click-to-load facade
+   7. Video — click-to-load
 
-   The iframe is only injected on click, so nothing is requested from Google
-   (and no cookie is set) unless the visitor actually asks for the video. The
-   poster frame is served from this site, not from i.ytimg.com, for the same
-   reason. See docs/legal/datenschutz.md.
+   The video is served from this site. The player is only added on click, so a
+   visitor who does not play it loads just the poster frame.
    -------------------------------------------------------------------------- */
 
 .ev-video {
@@ -395,7 +393,7 @@
 }
 
 .ev-video img,
-.ev-video iframe {
+.ev-video video {
   position: absolute;
   inset: 0;
   width: 100%;
