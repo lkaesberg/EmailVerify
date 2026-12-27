@@ -11,6 +11,9 @@ copyright: >
 theme:
   name: material
   custom_dir: overrides
+  # No web fonts: Material's default loads Roboto from Google Fonts on every page,
+  # which sends each visitor's IP address to Google. `false` uses system fonts.
+  font: false
   icon:
     repo: fontawesome/brands/github
   logo: https://raw.githubusercontent.com/lkaesberg/EmailBot/main/images/emailbot.png

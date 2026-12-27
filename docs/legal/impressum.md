@@ -5,7 +5,7 @@ description: "Anbieterkennzeichnung nach § 5 DDG für EmailVerify: Anbieter WKS
 
 # Impressum
 
-**Stand:** Oktober 2026
+**Stand:** 27. Dezember 2026
 
 ## Angaben gemäß § 5 DDG
 
@@ -29,29 +29,25 @@ Kontaktformular: [wksolutions.de/contact](https://wksolutions.de/contact)
 Kleinunternehmer im Sinne des § 19 UStG. Aufgrund dieser Regelung wird keine
 Umsatzsteuer berechnet und in Rechnungen nicht ausgewiesen.
 
+Umsatzsteuer-Identifikationsnummer nach § 27a UStG: DE465890898
+
 ## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 
 Lars Benedikt Kaesberg, Anschrift wie oben.
 
-## EU-Streitschlichtung
-
-Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS)
-bereit: <https://ec.europa.eu/consumers/odr>.
-
-Unsere E-Mail-Adresse finden Sie oben im Impressum.
-
 ## Verbraucherstreitbeilegung / Universalschlichtungsstelle
 
-Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
-Verbraucherschlichtungsstelle teilzunehmen.
+Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor
+einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG).
 
 ## Haftung für Inhalte
 
-Als Diensteanbieter sind wir gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen
-Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind
-wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte
-fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine
-rechtswidrige Tätigkeit hinweisen.
+Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen
+Seiten nach den allgemeinen Gesetzen verantwortlich. Nach Art. 4 bis 6 und 8 der
+Verordnung (EU) 2022/2065 (Digital Services Act) sind wir als Diensteanbieter
+jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen
+zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige
+Tätigkeit hinweisen.
 
 Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach
 den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung
@@ -76,7 +72,7 @@ von Rechtsverletzungen werden wir derartige Links umgehend entfernen.
 
 # Imprint (English)
 
-**Last updated:** October 2026
+**Last updated:** 27 December 2026
 
 ## Information pursuant to § 5 DDG
 
@@ -100,16 +96,33 @@ Contact form: [wksolutions.de/contact](https://wksolutions.de/contact)
 Small business pursuant to § 19 UStG (German VAT Act). Under this
 regulation, no VAT is charged and none is shown on invoices.
 
+VAT identification number under Section 27a of the German VAT Act (UStG):
+DE465890898
+
 ## Responsible for content under § 18 (2) MStV
 
 Lars Benedikt Kaesberg, address as above.
 
-## EU online dispute resolution
-
-The European Commission provides a platform for online dispute resolution (ODR):
-<https://ec.europa.eu/consumers/odr>. Our email address is shown above.
-
 ## Consumer dispute resolution
 
-We are neither willing nor obliged to participate in dispute resolution
-proceedings before a consumer arbitration board.
+We are not willing or obliged to take part in dispute resolution proceedings
+before a consumer arbitration board (Section 36 VSBG).
+
+## Liability for content
+
+We prepare the content of this website with care, but cannot guarantee that
+every page is complete, correct and current. As a service provider we are
+responsible for our own content under the general laws (Section 7(1) DDG). We
+are not obliged to monitor third-party information that we transmit or store,
+or to search for circumstances that indicate unlawful activity (Art. 8 Digital
+Services Act); duties to remove or block information under the general laws
+remain unaffected.
+
+## Liability for links
+
+This website links to external websites over whose content we have no
+influence; their operators are responsible for them. We checked the linked
+pages when we set the links and found no unlawful content. If we learn of an
+infringement, we remove the link without delay.
+
+The German text above is the authoritative version.

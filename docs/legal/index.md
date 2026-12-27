@@ -30,7 +30,7 @@ marked *English* jump straight to it.
     Allgemeine Geschäftsbedingungen für die Nutzung des Bots und der
     kostenpflichtigen Premium-Funktionen. (German terms of sale.)
 
--   :material-undo: **[Widerrufsbelehrung](widerruf.md)** · [Cancellation policy (English)](widerruf.md#cancellation-policy-english-summary)
+-   :material-undo: **[Widerrufsbelehrung](widerruf.md)** · [Right of withdrawal (English)](widerruf.md#cancellation-policy-english-summary)
 
     Widerrufsrecht für Verbraucher bei Käufen von Credits und Abonnements.
 
@@ -41,6 +41,7 @@ marked *English* jump straight to it.
 -   :material-handshake: **[AV-Vertrag (DPA)](avv.md)** · [Data processing agreement (English)](avv.md#data-processing-agreement-english-summary)
 
     Auftragsverarbeitungsvertrag nach Art. 28 DSGVO für Server-Betreiber, die
-    EmailVerify als Auftragsverarbeiter einsetzen.
+    EmailVerify als Auftragsverarbeiter einsetzen. Er ist Bestandteil des
+    Vertrags mit jedem Server-Betreiber.
 
 </div>
