@@ -59,7 +59,7 @@ Dienstleistungen entspricht.
 Das Widerrufsrecht erlischt vor Ablauf der Widerrufsfrist nur unter den
 gesetzlichen Voraussetzungen:
 
-- **Dienstleistungen (§ 356 Abs. 4 BGB), insbesondere Abonnements:** Das
+- **Dienstleistungen (§ 356 Abs. 5 BGB), insbesondere Abonnements:** Das
   Widerrufsrecht erlischt, wenn wir die Dienstleistung vollständig erbracht
   haben und Sie vor Beginn der Erbringung
     1. ausdrücklich zugestimmt haben, dass wir mit der Erbringung der
@@ -67,7 +67,7 @@ gesetzlichen Voraussetzungen:
     2. Ihre Kenntnis davon bestätigt haben, dass Ihr Widerrufsrecht mit
        vollständiger Vertragserfüllung durch uns erlischt.
 - **Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert
-  werden (§ 356 Abs. 5 BGB):** Das Widerrufsrecht erlischt, wenn wir mit der
+  werden (§ 356 Abs. 6 BGB):** Das Widerrufsrecht erlischt, wenn wir mit der
   Vertragserfüllung begonnen haben, nachdem
     1. Sie ausdrücklich zugestimmt haben, dass wir mit der Vertragserfüllung
        vor Ablauf der Widerrufsfrist beginnen,
@@ -157,11 +157,11 @@ also end it in Discord's subscription settings so that it is not charged again.
 **Early expiry.** The right of withdrawal ends early only where the law says
 so:
 
-- for services, in particular subscriptions (Section 356(4) of the German Civil
+- for services, in particular subscriptions (Section 356(5) of the German Civil
   Code, BGB): once we have fully performed the service, if before we started
   you expressly agreed that we begin before the withdrawal period ends and
   confirmed that you know the right ends on full performance;
-- for digital content not supplied on a tangible medium (Section 356(5) BGB):
+- for digital content not supplied on a tangible medium (Section 356(6) BGB):
   once we have begun performance after you expressly agreed that we begin
   before the withdrawal period ends, confirmed that you know you thereby lose
   the right, and we provided you with a confirmation of the contract.
