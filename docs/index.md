@@ -11,10 +11,12 @@ faq:
   - q: Can I limit access to my university’s email domain?
     a: Use your own domain, such as @students.uni-example.de. A wildcard like @*.edu accepts every matching institution. You can also map different domains to different roles, so staff and students get separate roles automatically.
   - q: Does the bot store email addresses?
-    a: Not in plain text. The bot's database keeps a hash of each address (MD5 of the lowercased address), which is enough to stop the same address verifying twice; the address itself is only used to send the verification code. A hash can still be matched against an address someone already knows or guesses, so it counts as personal data, not anonymous data. If you set a log channel, each verification is posted there with the address, as your own audit trail.
+    a: Not permanently in plain text. After verification, the bot's database keeps a hash of each address (MD5 of the lowercased address), which is enough to stop the same address verifying twice. The address itself is kept in plain text only until the code is entered or expires (15 minutes) and in the technical sending log for up to 30 days. A hash can still be matched against an address someone already knows or guesses, so it counts as personal data, not anonymous data. If you set a log channel, each verification is posted there with the address, as your own audit trail.
   - q: Can I self-host EmailVerify?
     a: Yes. The source is on GitHub under AGPL-3.0 and there is a prebuilt Docker image. You supply your own mail server login (SMTP) and the monthly limit does not apply.
 ---
+
+<div class="ev-hero-flow" markdown>
 
 <div class="hero-head" markdown>
 
@@ -39,6 +41,8 @@ When a member enters the six-digit code from their inbox, EmailVerify gives them
 [:fontawesome-brands-discord: Add to your server](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button .md-button--primary }
 [Set up your first role →](setup.md){ .md-button }
 [Compare plans & credits →](premium.md){ .md-button }
+</div>
+
 </div>
 
 <!--
@@ -238,7 +242,7 @@ EmailVerify has been verifying Discord members for more than five years. These n
 
     ---
 
-    The bot's database keeps email addresses only as hashes (a scrambled code), never as plain text; the address itself is only needed to send the code. GDPR-compliant.
+    After verification, the bot's database keeps only a hash of the email address (a scrambled code). The address itself stays in the technical sending log for up to 30 days. GDPR-compliant. [What is stored, and for how long](legal/datenschutz.md#privacy-policy-english-summary)
 
 </div>
 
@@ -405,7 +409,7 @@ One developer has built and run EmailVerify since October 2021, more than five y
     Use your own domain, such as `@students.uni-example.de`. A wildcard like `@*.edu` accepts every matching institution. You can map several domains to several roles, so staff and students end up separated automatically. See the [university guide](use-cases/university.md).
 
 ??? question "Does the bot store email addresses?"
-    Not in plain text. The bot's database keeps a hash of each address (MD5 of the lowercased address), which is enough to stop the same address verifying twice; the address itself is only used to send the code. A hash can still be matched against an address someone already knows or guesses, so it counts as personal data, not anonymous data. If you set a log channel, each verification is posted there with the address, as your own audit trail.
+    Not permanently in plain text. After verification, the bot's database keeps a hash of each address (MD5 of the lowercased address), which is enough to stop the same address verifying twice. The address itself is kept in plain text only until the code is entered or expires (15 minutes) and in the technical sending log for up to 30 days. A hash can still be matched against an address someone already knows or guesses, so it counts as personal data, not anonymous data. If you set a log channel, each verification is posted there with the address, as your own audit trail. Details are in the [privacy policy](legal/datenschutz.md#privacy-policy-english-summary).
 
 ??? question "Can I self-host it?"
     Yes, it's AGPL-3.0 with a prebuilt Docker image. Bring your own mail server login (SMTP) and the monthly limit doesn't apply. Instructions are in the [repository README](https://github.com/lkaesberg/EmailVerify#-self-hosting).

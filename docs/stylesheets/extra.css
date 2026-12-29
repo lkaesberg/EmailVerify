@@ -753,6 +753,92 @@
   }
 }
 
+/* Free / Standard / Pro (docs/premium.md). On a phone each feature name gets
+   its own line with the three plans side by side below it, so no plan is
+   scrolled out of view. Explicit ARIA roles for the same reason as .ev-vs. */
+.md-typeset table.ev-plans {
+  display: table;
+  width: 100%;
+  margin: 1.2rem 0;
+  border: 1px solid var(--ev-border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--ev-radius-sm);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.md-typeset .ev-plans th,
+.md-typeset .ev-plans td {
+  padding: .65rem .8rem;
+  border-bottom: 1px solid var(--ev-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-typeset .ev-plans tbody tr:last-child > * { border-bottom: 0; }
+
+.md-typeset .ev-plans thead th {
+  background: var(--ev-surface);
+  font-weight: 650;
+}
+
+.md-typeset .ev-plans tbody th {
+  width: 40%;
+  font-weight: 650;
+}
+
+.md-typeset .ev-plans tbody th > span:not(.ev-sr) { font-weight: 400; }
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset table.ev-plans,
+  .md-typeset .ev-plans thead,
+  .md-typeset .ev-plans tbody {
+    display: block;
+  }
+
+  .md-typeset .ev-plans tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .2rem .5rem;
+    padding: .6rem .7rem;
+    border-bottom: 1px solid var(--ev-border);
+  }
+
+  .md-typeset .ev-plans tbody tr:last-child { border-bottom: 0; }
+
+  .md-typeset .ev-plans th,
+  .md-typeset .ev-plans td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* The plan names stay in view while the rows scroll by. */
+  .md-typeset .ev-plans thead {
+    position: sticky;
+    top: 2.4rem;
+    z-index: 1;
+    background: var(--ev-surface);
+    border-radius: var(--ev-radius-sm) var(--ev-radius-sm) 0 0;
+  }
+
+  .md-typeset .ev-plans thead th { background: none; }
+
+  .md-typeset .ev-plans thead th:first-child {
+    position: absolute;
+  }
+
+  .md-typeset .ev-plans tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    color: var(--ev-text);
+  }
+}
+
 /* Pull-quote used on the segment pages */
 .ev-quote {
   margin: 1.4rem 0;
@@ -1259,6 +1345,39 @@
     text-align: center;
   }
 
+  /* Homepage: the add button comes right after the "free" line, and the laurel
+     and the track record follow it, so the button is on the first screen even
+     while the consent bar is open. Desktop keeps the source order. */
+  .ev-hero-flow {
+    display: flex;
+    flex-direction: column;
+    margin-top: -1.4rem;
+  }
+
+  .md-typeset .ev-hero-flow .hero-lead { margin-bottom: .5rem; }
+
+  .ev-hero-flow > .hero-head { display: contents; }
+  .ev-hero-flow > .ev-cta { order: 1; margin-top: .7rem; }
+  .md-typeset .ev-hero-flow .laurel-badge { order: 2; margin: .4rem auto; }
+  .ev-hero-flow > .ev-hero-track { order: 3; }
+
+  /* Pricing page: purchases don't work in Discord's phone apps, so on a phone
+     "Add the bot for free" is the main button and the store link the second. */
+  .md-typeset .ev-cta--buy .md-button {
+    order: 1;
+    background-color: var(--md-primary-fg-color);
+    border-color: var(--md-primary-fg-color);
+    color: var(--md-primary-bg-color);
+  }
+
+  .md-typeset .ev-cta--buy .md-button--primary {
+    order: 2;
+    background-color: transparent;
+    border-color: currentcolor;
+    box-shadow: none;
+    color: var(--md-typeset-a-color);
+  }
+
   .stats-wrapper {
     grid-template-columns: 1fr;
   }
@@ -1349,31 +1468,38 @@
    on purpose — declining must be exactly as easy and as prominent as allowing.
    -------------------------------------------------------------------------- */
 
+/* A bar along the bottom edge, not a floating card: a card hides the start of
+   whatever lines it sits on, a bar only shortens the window. */
 .ev-consent {
   position: fixed;
-  left: 1rem;
-  bottom: 1rem;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 10;
   box-sizing: border-box;
-  width: min(26rem, calc(100vw - 2rem));
-  padding: .9rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 46rem) auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 1.5rem;
+  padding: .6rem 1rem;
   background: var(--ev-surface-raised);
   color: var(--ev-text);
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-sm);
+  border-top: 1px solid var(--ev-border);
   box-shadow: var(--ev-shadow-hover);
-  font-size: .7rem;
-  line-height: 1.5;
+  font-size: .65rem;
+  line-height: 1.45;
 }
 
 .ev-consent__title {
-  margin: 0 0 .35rem;
+  grid-column: 1;
+  margin: 0;
   font-weight: 700;
-  font-size: .75rem;
 }
 
 .ev-consent__body {
-  margin: 0 0 .75rem;
+  grid-column: 1;
+  margin: 0;
   color: var(--ev-muted);
 }
 
@@ -1383,6 +1509,8 @@
 }
 
 .ev-consent__actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   display: flex;
   gap: .5rem;
 }
@@ -1396,6 +1524,7 @@
   color: var(--ev-text);
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1430,28 +1559,25 @@
   padding-bottom: calc(var(--ev-consent-h, 0px) + 1rem);
 }
 
-/* Phones: a slim bar flush with the bottom edge instead of a card, short text,
-   so the hero's "Add to your server" button stays visible above it. */
-@media screen and (max-width: 30em) {
+/* Narrow windows: buttons under the text. */
+@media screen and (max-width: 44.9375em) {
   .ev-consent {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
+    display: block;
     padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom, 0px));
-    border-width: 1px 0 0;
-    border-radius: 0;
-    font-size: .65rem;
     line-height: 1.4;
-  }
-
-  .ev-consent__title,
-  .ev-consent__more {
-    display: none;
   }
 
   .ev-consent__body {
     margin-bottom: .5rem;
+  }
+}
+
+/* Phones: short text, so the hero's "Add to your server" button stays visible
+   above the bar. */
+@media screen and (max-width: 30em) {
+  .ev-consent__title,
+  .ev-consent__more {
+    display: none;
   }
 
   .ev-consent__button {

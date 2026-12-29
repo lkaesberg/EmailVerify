@@ -321,7 +321,7 @@ EmailVerify does one job, inside Discord: it checks that a member receives mail 
 There are several bots in this category, plus a number of university-specific ones on GitHub that a student built for their own campus. Things worth checking about any of them, this one included:
 
 **How are addresses stored?**
-A bot holding a plaintext table of your members' email addresses is a liability for whoever installed it. Ask, and if the answer isn't "hashed", think hard. *(EmailVerify's database stores hashes only, never plain text.)*
+A bot holding a plaintext table of your members' email addresses is a liability for whoever installed it. Ask, and if the answer isn't "hashed", think hard. *(After verification, EmailVerify's database keeps only a hash. The address itself stays in the technical sending log for up to 30 days.)*
 
 **Where does the mail come from, and does it arrive?**
 Deliverability is the whole product. A verification bot whose codes land in spam is a broken verification bot, and university filters are brutal. Test before you commit. *(EmailVerify has `/testmail` for exactly this; paid plans route through Zoho ZeptoMail, EU-hosted and transactional-only.)*
@@ -333,7 +333,7 @@ Open source means you can self-host if the hosted service disappears or changes 
 Wildcards and subdomains matter more than they sound: `@*.cam.ac.uk` and `@students.uni.edu` versus `@staff.uni.edu` are the normal case, not the exotic one.
 
 **What happens when you outgrow the free tier?**
-Every hosted bot pays for email somehow. Find out what the cap is and what exceeding it costs before an intake week finds out for you. *(EmailVerify: 25/month free per server, then credit packs that never expire or a subscription. See [pricing](premium.md).)*
+Every hosted bot pays for email somehow. Find out what the cap is and what exceeding it costs before an intake week finds out for you. *(EmailVerify: 25/month free per server, then credit packs without an expiry date or a subscription. See [pricing](premium.md).)*
 
 ---
 

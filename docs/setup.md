@@ -162,7 +162,7 @@ Wildcards work on both sides of the `@`, so `*spam*` blocks any address containi
     Codes are valid for 15 minutes and allow 5 attempts. The "Code Sent" message carries a **Resend code** button with a 60-second cooldown. After 5 failed attempts they need a fresh code.
 
 ??? question "I hit the monthly limit"
-    The free tier is 25 verification emails per server per month, resetting on the 1st. You'll have been warned at 80% and 95%. [Credit packs or a subscription](premium.md) lift the cap; credits never expire.
+    The free tier is 25 verification emails per server per month, resetting on the 1st. You'll have been warned at 80% and 95%. [Credit packs or a subscription](premium.md) lift the cap; credits have no expiry date and stay valid for as long as we run the bot.
 
 ??? question "I want to run it on my own infrastructure"
     It's AGPL-3.0 with a published Docker image. Point it at your own mail server (SMTP) and the monthly limit doesn't apply to you at all. See the [self-hosting section of the README](https://github.com/lkaesberg/EmailVerify#-self-hosting).

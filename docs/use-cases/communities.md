@@ -94,7 +94,7 @@ Hackathons are the sharpest fit for this, because the registration list already 
 
 New arrivals are prompted the moment they join, verify with the address they registered with, and land in the participant role. Sponsors and mentors get their own roles via a domain rule or a second, separate event server.
 
-**Plan for the spike.** A 300-person hackathon is 300 verification emails inside about 48 hours, against a free tier of 25 per month. Buy a [credit pack](../premium.md) before the event — credits never expire, so whatever's left over covers the next one.
+**Plan for the spike.** A 300-person hackathon is 300 verification emails inside about 48 hours, against a free tier of 25 per month. Buy a [credit pack](../premium.md) before the event — credits have no expiry date while we run the bot, so whatever's left over covers the next one.
 
 ---
 
