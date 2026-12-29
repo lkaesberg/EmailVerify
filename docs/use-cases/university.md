@@ -11,7 +11,7 @@ faq:
   - q: Does this work for universities outside the United States that do not use .edu?
     a: Yes. Any domain works, including multi-level ones such as @uni-goettingen.de or @student.tudelft.nl, and wildcards let you cover every subdomain of an institution at once.
   - q: Is storing student email addresses in a Discord bot GDPR-compliant?
-    a: EmailVerify's database keeps addresses only as hashes (MD5 of the lowercased address), never in plain text; the address itself is only used to send the verification code. A hash can still be matched against an address someone already knows or guesses, such as a student number at your domain. If you set a log channel, each verification is posted there with the address. Members can delete their own record with /data delete-user and admins can wipe an entire server with /data delete-server.
+    a: After verification, EmailVerify's database keeps only a hash of the address (MD5 of the lowercased address). The address itself is kept in plain text only until the code is entered or expires (15 minutes) and in the technical sending log for up to 30 days. A hash can still be matched against an address someone already knows or guesses, such as a student number at your domain. If you set a log channel, each verification is posted there with the address. Members can delete their own record with /data delete-user and admins can wipe an entire server with /data delete-server.
 ---
 
 # How to verify students on Discord with their school email
@@ -94,7 +94,7 @@ Verification traffic at a university is not spread evenly across the year. It's 
 
 The free tier covers 25 verification emails per server per month, which is enough for a small society year-round but not for an intake week. Two ways to handle the spike:
 
-- **[Credit packs](../premium.md)** — one-time purchase, never expire, roll over month to month. A 500-pack bought before September can cover a whole intake and still have credits left in the spring.
+- **[Credit packs](../premium.md)** — one-time purchase, no expiry date, roll over month to month for as long as we run the bot. A 500-pack bought before September can cover a whole intake and still have credits left in the spring.
 - **[Standard subscription](../premium.md)** — unlimited sends, sensible if you run several large servers or verify continuously.
 
 You'll get warnings at 80% and 95% of the free quota with a run-out forecast, so the cap never arrives as a surprise mid-intake.
@@ -122,7 +122,7 @@ If your IT department will do it, asking them to allowlist the sending domain is
 Student email addresses are personal data, and a Discord bot holding a plaintext list of them is a genuine liability for whoever set it up.
 
 <ul class="ev-checks">
-<li><strong>Addresses are stored as hashes, never in plain text.</strong> The address itself is only used to send the code. A hash can still be matched against an address someone already knows or guesses, such as a student number at your domain. With a log channel set, each verification is posted there with the address, so keep that channel to admins.</li>
+<li><strong>After verification, only a hash is kept.</strong> The address itself stays in the technical sending log for up to 30 days. A hash can still be matched against an address someone already knows or guesses, such as a student number at your domain. With a log channel set, each verification is posted there with the address, so keep that channel to admins.</li>
 <li><strong>Members can erase themselves</strong> with <code>/data delete-user</code>, which also removes their verified status.</li>
 <li><strong>Admins can wipe the server's whole record</strong> with <code>/data delete-server</code>.</li>
 <li><strong>Mail for paying servers stays in the EU</strong> (Zoho ZeptoMail, EU data residency).</li>

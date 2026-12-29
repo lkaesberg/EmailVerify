@@ -1,11 +1,13 @@
 ---
 title: Discord Email Verification Pricing | EmailVerify
 description: Compare 25 free emails per month, one-time credit packs and unlimited Discord verification plans. See which plan includes CSV access and the allowlist API.
+search:
+  boost: 4
 ---
 
-# Choose a plan for your server
+# Pricing: choose a plan for your server
 
-<div class="ev-cta" markdown>
+<div class="ev-cta ev-cta--buy" markdown>
 [:fontawesome-brands-discord: View prices in Discord](https://discord.com/application-directory/895056197789564969/store){ .md-button .md-button--primary }
 [Add the bot for free](https://discord.com/api/oauth2/authorize?client_id=895056197789564969&permissions=268553344&scope=bot%20applications.commands){ .md-button }
 </div>
@@ -17,31 +19,107 @@ Buy in a desktop browser or Discord for desktop. Discord shows your local price.
 - **Up to 25 emails a month**<br>
   Free for every server. Set up roles and domain rules with `/setup`.
 - **One event or enrollment rush**<br>
-  [100 credits for €2.99](#one-time-credit-packs). Pay once and keep unused credits.
+  [100 credits for €2.99](#one-time-credit-packs). 1 credit = 1 verification email. Pay once and keep unused credits.
 - **More than 25 emails most months**<br>
   Compare packs with **Standard at €4.99/month** for unlimited emails. Discord calls it **EmailVerify Premium**.
 - **Sync a list of members**<br>
-  **Pro at €9.99/month** includes the API, CSV tools and unlimited emails. For CSV alone, see the [one-time unlock](#csv-unlock-one-time).
+  **Pro at €9.99/month** includes the API, CSV tools and unlimited emails. For a single list, one month is enough. To keep CSV for longer, see the [one-time unlock](#csv-unlock-one-time).
 
 </div>
 
 ## At a glance
 
-| | :material-account: **Free** | :material-star: **Standard** | :material-diamond: **Pro** |
-|---|---|---|---|
-| **Verification emails** | 25 / month | Unlimited | Unlimited |
-| **Vote unlock** (for the voter only) | 3 emails per vote, up to 6 / month | n/a | n/a |
-| **"Get EmailVerify" link on the member's success message** | Shown | Hidden | Hidden |
-| **Premium delivery** (paid email service, more mail reaches the inbox) | Optional, credit-funded (1 credit / mail) | ✓ Always on | ✓ Always on |
-| **CSV import & export** | — | — | ✓ |
-| **Allowed-email API** | — | — | ✓ |
-| **Verification webhooks** (Zapier, Make, your systems) | — | — | ✓ |
-| **Monthly limit warnings (80% / 95% / 100%)** | ✓ | n/a | n/a |
-| **Domain rules, role mapping, blacklist** | ✓ | ✓ | ✓ |
-| **Privacy-first storage (hashed emails)** | ✓ | ✓ | ✓ |
-| **Best for** | Most servers | Busy servers | Closed groups + audit needs |
-| **Billed by** | — | Discord (monthly) | Discord (monthly) |
-| **Price** | **€0** | **€4.99 / month** | **€9.99 / month** |
+<table class="ev-plans" role="table">
+<caption class="ev-sr">What the Free, Standard and Pro plans include</caption>
+<thead role="rowgroup">
+<tr role="row">
+<th scope="col" role="columnheader"><span class="ev-sr">Feature</span></th>
+<th scope="col" role="columnheader">Free</th>
+<th scope="col" role="columnheader">Standard</th>
+<th scope="col" role="columnheader">Pro</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<th scope="row" role="rowheader">Verification emails</th>
+<td role="cell">25 / month</td>
+<td role="cell">Unlimited</td>
+<td role="cell">Unlimited</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Vote unlock <span>(for the voter only)</span></th>
+<td role="cell">3 emails per vote, up to 6 / month</td>
+<td role="cell">n/a</td>
+<td role="cell">n/a</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">“Get EmailVerify” link on the member's success message</th>
+<td role="cell">Shown</td>
+<td role="cell">Hidden</td>
+<td role="cell">Hidden</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Premium delivery <span>(paid email service, more mail reaches the inbox)</span></th>
+<td role="cell">Optional, 1 credit per email</td>
+<td role="cell">✓ Always on</td>
+<td role="cell">✓ Always on</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">CSV import &amp; export</th>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Allowed-email API</th>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Verification webhooks <span>(Zapier, Make, your systems)</span></th>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Monthly limit warnings <span>(80% / 95% / 100%)</span></th>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+<td role="cell">n/a</td>
+<td role="cell">n/a</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Domain rules, role mapping, blacklist</th>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Database keeps verified addresses only as a hash <span>(a scrambled code)</span></th>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+<td role="cell"><span aria-hidden="true">✓</span><span class="ev-sr">Included</span></td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Best for</th>
+<td role="cell">Most servers</td>
+<td role="cell">Busy servers</td>
+<td role="cell">Closed groups + audit needs</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Billed by</th>
+<td role="cell"><span aria-hidden="true">—</span><span class="ev-sr">Not included</span></td>
+<td role="cell">Discord (monthly)</td>
+<td role="cell">Discord (monthly)</td>
+</tr>
+<tr role="row">
+<th scope="row" role="rowheader">Price</th>
+<td role="cell"><strong>€0</strong></td>
+<td role="cell"><strong>€4.99 / month</strong></td>
+<td role="cell"><strong>€9.99 / month</strong></td>
+</tr>
+</tbody>
+</table>
 
 !!! info "About the prices on this page"
     Figures are the euro list prices. Discord applies **regional pricing** and charges in your
@@ -111,7 +189,7 @@ Best for: closed groups where the membership list is known up front, organisatio
 
 ## One-time credit packs
 
-For servers that don't want a recurring subscription. One-time purchase, no expiry.
+For servers that don't want a recurring subscription. **1 credit = 1 verification email.** You pay once, and credits have no expiry date: they stay valid for as long as we run the bot ([terms, in German](legal/agb.md)).
 
 <div class="grid cards ev-grid-3" markdown>
 
@@ -142,58 +220,56 @@ For servers that don't want a recurring subscription. One-time purchase, no expi
 </div>
 
 The bigger the pack, the cheaper each verification — the 2,000-pack costs about **40% as much
-per verification** as the 100-pack. Since credits never expire, buying ahead of a spike you can
+per verification** as the 100-pack. Unused credits carry over, so buying ahead of a spike you can
 see coming is usually the cheaper move.
 
-Credits **never expire**, **roll over from month to month**, and **only get consumed once your free 25 are gone**. So a 100-pack might last you a year if your usage is light.
+Credits **roll over from month to month** and are **only used once your free 25 are gone**. So a 100-pack might last you a year if your usage is light.
 
-By default credits act as overflow on top of the free 25. If you'd rather pay one credit per send and get the premium delivery infrastructure from the first verification, see the next section.
+If you'd rather pay one credit for every email and have all of them sent through the paid email service, see the next section.
 
 ---
 
-## Pay-per-send ZeptoMail mode (credit-funded)
+## Premium delivery paid with credits (ZeptoMail mode) { #pay-per-send-zeptomail-mode-credit-funded }
 
-If your deliverability needs are higher than what self-SMTP gives you — but you don't want a monthly subscription — you can opt into the **credit-funded ZeptoMail mode**.
+Do your verification emails often land in spam, but you don't want a monthly subscription? You can pay for premium delivery with credits. Your emails are then sent by Zoho ZeptoMail, the same paid email service the Standard and Pro plans use, instead of the bot's own mail server.
 
-Run:
+To switch it on, run:
 
 ```
 /settings mail-mode mode:zeptomail
 ```
 
-and every verification email leaves the bot via Zoho ZeptoMail's EU transactional infrastructure instead of the self-SMTP server. The trade-off:
+What changes:
 
-- :material-email-fast: **Premium delivery on every mail.** Same inbox placement as the Standard/Pro subscription.
-- :material-ticket-percent: **1 credit per verification.** The 25/month free quota is **not** used in this mode — every send burns a bonus credit.
-- :material-shield-check: **Auto-disable on zero credits.** When your credit balance hits 0, the bot atomically flips back to the `free` mode and notifies the server owner. Verifications keep working using the regular free monthly quota — no manual cleanup needed.
-- :material-arrow-u-left-top: **Switch back any time** with `/settings mail-mode mode:free`.
+- :material-email-fast: **Every email is sent through ZeptoMail**, on servers in the EU.
+- :material-ticket-percent: **Every email costs 1 credit.** The 25 free emails a month are **not** used while this mode is on.
+- :material-shield-check: **It switches itself off when you have no credits left.** The bot goes back to the normal mode, tells the server owner, and members can keep verifying with the 25 free emails a month.
+- :material-arrow-u-left-top: **You can switch back any time** with `/settings mail-mode mode:free`.
 
 Useful for:
 
-- Sporadic events that need reliable inbox delivery but don't justify a monthly subscription.
-- Universities or organisations on strict spam filters where the self-SMTP server occasionally lands in junk.
-- Anyone who'd rather pay only for what they actually send.
+- One-off events where the code has to reach the inbox.
+- Universities or organisations with strict spam filters.
+- Anyone who'd rather pay only for the emails they send.
 
-!!! info "Why the 'no free quota' rule?"
-    In `zeptomail` mode the goal is deterministic premium delivery — you know every verification went through ZeptoMail. Mixing in 25 self-SMTP sends per month would defeat the point, so the toggle is explicit: either use the free path with credits as overflow, or use the credit-funded ZeptoMail path with no fallback to self-SMTP until credits are exhausted.
-
-!!! warning "Switching to `zeptomail` with 0 credits is rejected"
-    The command refuses if your credit balance is 0 — there's no point enabling a mode that would auto-disable on the next verification. Run `/premium redeem` after buying a credit pack, then try the toggle again.
+!!! warning "You need credits first"
+    The command is refused if your server has 0 credits. Buy a credit pack, run `/premium redeem` in your server to add the credits, then switch the mode on.
 
 ---
 
 ## CSV unlock (one-time)
 
-If you want only the CSV import/export features and no subscription, there's a one-time **CSV unlock** — listed in Discord's store as the **CSV Data Suite**, **€39.99** — that grants the Pro plan's CSV features for that server, forever. No recurring billing, no extra emails.
+The **CSV unlock** gives one server the CSV import and export of the Pro plan for a single payment of **€39.99**. Discord's store lists it as the **CSV Data Suite**. There is no expiry date: it works for as long as we run the bot ([terms, in German](legal/agb.md)).
 
-Purely on CSV access, it pays for itself against the €9.99/month Pro subscription after **four months** — so it's the cheaper route both for a server that will keep using CSV indefinitely and for one that needs it for a single intake and nothing else. Pro is the better buy if you also want the unlimited verifications that come with it.
+Which one is cheaper depends on how long you need CSV:
 
-(Does not include unlimited verifications — those still come from your free quota or credits.)
+- **For a single intake, take one month of Pro (€9.99)** and cancel it afterwards. It includes CSV and unlimited emails. If you uploaded a list, run `/emaillist clear` before Pro ends, otherwise [verification pauses](#frequently-asked).
+- **For five months or more, the CSV unlock costs less** than paying for Pro every month.
 
-It also does **not** include the [allowed-email API](api.md). The unlock is a
-permanent, one-time capability, whereas the API is a live endpoint we host and
-rate-limit on an ongoing basis — so it stays with the Pro subscription and lapses
-with it.
+The unlock does not include extra emails. Those still come from your 25 free emails a month or from credits.
+
+It also does **not** include the [allowed-email API](api.md). The API is
+part of the Pro subscription and ends with it.
 
 ---
 
@@ -202,17 +278,13 @@ with it.
 All purchases happen inside Discord. Open `/premium status` in your server or click the **Premium** button on any limit-reached message — Discord shows the current price and handles the checkout.
 
 !!! warning "Buying doesn't work in the mobile apps"
-    Discord's iOS/Android apps can't complete app-store (SKU) purchases. If you're on your phone, switch to **Discord on desktop or in a web browser** and complete the purchase there — the bot's buy buttons and store links work normally on those platforms. Every purchase prompt in the bot includes a store link you can open in a browser.
+    You can't complete a purchase in Discord's iOS or Android app. Use **Discord on a computer or in a web browser** instead. Every purchase message from the bot has a store link you can open in a browser.
 
-!!! warning "Purchases attach to a specific server"
-    Discord SKUs are bought in your personal account context, but the bot stores everything per-server. After purchase:
+!!! warning "A purchase belongs to one server"
+    - **Subscriptions** start automatically on the server you select at checkout.
+    - **Credit packs** and the **CSV unlock** have to be added to a server by you: after paying, run `/premium redeem` **in the server that should get them**. The bot sends you a direct message to remind you.
 
-    - **Subscriptions** automatically apply to the server you selected at checkout.
-    - **Credit packs** and the **CSV unlock** require running `/premium redeem` **in the server you want them applied to**. Once redeemed they're permanently bound to that server and cannot be moved.
-
-    If you redeem to the wrong server, that's irreversible. Pick carefully.
-
-    Right after buying a credit pack or the CSV unlock, the bot **DMs you a reminder** with the redeem instructions — so the purchase can't silently sit unused.
+    A credit pack or CSV unlock can't be moved to another server afterwards, so check that you are in the right one.
 
 ---
 
@@ -234,7 +306,7 @@ If you're in the 5% and the bot has been useful, picking up a subscription helps
     The list is treated as an explicit security configuration — silently disabling it would be a regression for closed-group servers. Instead, the bot **pauses verification entirely** and notifies your admins (throttled to once per hour) until you do one of two things: (1) clear the list with `/emaillist clear` (after which any email is accepted, subject to your domain rules), or (2) restore CSV access by re-buying Pro or the one-time CSV unlock. The list resumes working immediately on restore.
 
 ??? question "How does ZeptoMail differ from the regular SMTP server?"
-    Free-tier mails (and bonus-credit overflow in the default `free` mode) go through `mail.larskaesberg.de`, the operator's own SMTP server. Mail for **Standard/Pro subscribers** and for servers in the **credit-funded `zeptomail` mode** routes through Zoho ZeptoMail (`api.zeptomail.eu`) — a transactional-only provider, EU-hosted, with significantly better inbox placement. If ZeptoMail is ever unreachable, paid sends fall back to the regular SMTP server automatically — no action needed on your side.
+    Free emails, and emails paid with credits in the normal `free` mode, go through `mail.larskaesberg.de`, the bot's own mail server. Mail for **Standard/Pro subscribers** and for servers in the **credit-funded `zeptomail` mode** goes through Zoho ZeptoMail (`api.zeptomail.eu`), a paid email service with servers in the EU that lands in the inbox more often. If ZeptoMail can't be reached, the bot's own mail server sends the email instead. You don't have to do anything.
 
 ??? question "What's the difference between the credit-funded ZeptoMail mode and the Standard subscription?"
     Both route mail through Zoho ZeptoMail. The difference is the billing model:
@@ -245,7 +317,7 @@ If you're in the 5% and the bot has been useful, picking up a subscription helps
     If you reliably send more than the credit cost per month would imply, Standard is cheaper. If your volume is bursty or seasonal, the credit-funded mode lets you only pay for what you actually use.
 
 ??? question "Are emails stored anywhere?"
-    Not in plain text in the bot's database. The bot stores email addresses as MD5 base64 hashes of the lowercased address — same scheme for verified users and for the allowedEmails list — and uses the address itself only to send the verification code. A hash can still be matched against an address someone already knows or guesses. If you set a log channel, each verification is posted there with the address. Discord may keep its own logs of bot interactions; that's outside the bot's control. Your full data flow is in the [privacy policy](legal/datenschutz.md).
+    Not permanently in plain text. After verification, the bot's database keeps only a hash of the address (a scrambled code, MD5 of the lowercased address). Uploaded allowlists are stored the same way. The address itself is kept in plain text only until the code is entered or expires (15 minutes) and in the technical sending log for up to 30 days. If you block single addresses, that blocklist is stored in plain text. A hash can still be matched against an address someone already knows or guesses. If you set a log channel, each verification is posted there with the address. Discord may keep its own logs of bot interactions; that's outside the bot's control. The full list is in the [privacy policy](legal/datenschutz.md#privacy-policy-english-summary).
 
 ??? question "Can I self-host with monetization disabled?"
     Yes. The source is on [GitHub](https://github.com/lkaesberg/EmailVerify) under AGPL-3.0. Set `monetization.enabled` to `false` in `config/config.json`, supply your own SMTP credentials, and run it. Self-hosters bypass the quota system entirely.
